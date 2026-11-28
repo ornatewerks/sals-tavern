@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sals-run-v3-sprites';
+const CACHE_NAME = 'sals-run-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -32,6 +32,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
+  // Only handle our own files. Third-party requests (map tiles, etc.) go straight
+  // to the network instead of piling up in the offline cache.
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
   if (url.pathname === '/game.html' || url.pathname === '/' || url.pathname === '/index.html') {
@@ -49,6 +52,7 @@ self.addEventListener('fetch', event => {
 
   event.respondWith(
     caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+      if (!response.ok) return response;
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => undefined);
       return response;

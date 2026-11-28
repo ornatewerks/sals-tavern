@@ -66,6 +66,16 @@ http://127.0.0.1:8765/
 http://127.0.0.1:8765/game.html
 ```
 
+## Homepage images and fonts
+
+The homepage loads resized AVIF/WebP photos from `public/assets/optimized/` and
+self-hosted fonts from `public/assets/fonts/`. Both folders are served with a
+one-year immutable cache (`vercel.json`), so never overwrite a file there —
+add a new file name and update `index.html` instead.
+
+The full-size originals (`sals-tavern-exterior-ai-hero.png`, `sals-interior-bar.jpg`)
+stay in `public/assets/` as masters. Do not link them from a page: the hero PNG is 15 MB.
+
 ## Deploy
 
 This repo is linked to Vercel. To deploy manually:
