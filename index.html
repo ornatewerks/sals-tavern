@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="/public/assets/app-icon-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/inter-tight-latin-v2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/fraunces-latin-v1.woff2" crossorigin>
-  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" imagesizes="(max-width: 900px) 100vw, max(54vw, 1000px)">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" imagesizes="(max-width: 900px) 100vw, 800px">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -99,7 +99,7 @@
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      min-height: 50px; padding: 0 24px; border: 1.5px solid transparent; border-radius: 4px;
+      min-height: 50px; padding: 0 28px; border: 1.5px solid transparent; border-radius: 999px;
       font-size: 15.5px; font-weight: 650; letter-spacing: .01em; white-space: nowrap;
       transition: background-color .15s ease, color .15s ease, border-color .15s ease;
     }
@@ -111,12 +111,14 @@
     .btn-light:hover { background: #fff; }
     .btn-outline-light { border-color: rgba(246, 241, 231, .45); color: var(--paper); }
     .btn-outline-light:hover { border-color: var(--paper); background: rgba(246, 241, 231, .08); }
-    .btn-sm { min-height: 44px; padding: 0 18px; font-size: 14.5px; }
+    .btn-sm { min-height: 44px; padding: 0 22px; font-size: 14.5px; }
     .text-link { font-weight: 650; color: var(--green); border-bottom: 1.5px solid rgba(23, 59, 45, .3); padding-bottom: 1px; }
     .text-link:hover { border-bottom-color: var(--green); }
 
     /* Header */
-    .site-header { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
+    .site-header { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid transparent; transition: border-color .2s ease; }
+    .site-header.is-stuck { border-bottom-color: var(--line); }
+    #top-sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
     .header-inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 28px; }
     .brand { display: flex; align-items: center; flex: none; }
     .brand img { height: 68px; width: auto; }
@@ -126,25 +128,24 @@
     .header-actions { display: flex; gap: 10px; flex: none; }
 
     /* Hero */
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr); border-bottom: 1px solid var(--line); }
-    .hero-copy {
-      display: flex; flex-direction: column; justify-content: center; gap: 22px;
-      padding: 72px 60px 72px max(var(--gutter), calc((100vw - var(--wrap)) / 2));
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 64px; align-items: center;
+      width: min(100% - var(--gutter) * 2, var(--wrap)); margin-inline: auto; padding-block: 28px 72px;
     }
+    .hero-copy { display: flex; flex-direction: column; gap: 22px; }
     .hero h1 { font-size: clamp(2.6rem, 4.8vw, 4.5rem); line-height: 1.02; letter-spacing: -.03em; }
     .hero h1 span { display: block; }
-    .hero-sub { font-size: 1.2rem; line-height: 1.5; max-width: 30em; }
+    .hero-sub { font-size: 1.2rem; line-height: 1.5; max-width: 30em; text-wrap: balance; }
+    h2, .pick p, .room-copy p, .reviews p { text-wrap: balance; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
     .hero-call { font-size: 15.5px; color: var(--muted); }
-    .hero-media { position: relative; min-height: min(680px, calc(100vh - var(--header-h))); background: var(--green-deep); }
+    .hero-media { position: relative; aspect-ratio: 1 / 1.04; max-height: min(640px, calc(100vh - var(--header-h) - 60px)); width: 100%; border-radius: 32px; overflow: hidden; background: #d9cfbd; }
     .hero-media picture, .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .hero-media img { object-fit: cover; object-position: 8% 54%; }
 
     /* Today strip */
-    .today { background: var(--surface); border-bottom: 1px solid var(--line); }
-    .today-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; }
-    .today-cell { display: block; padding: 26px 32px; border-left: 1px solid var(--line); }
-    .today-cell:first-child { border-left: 0; padding-left: 0; }
+    .today-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 48px; padding-block: 34px; border-block: 1px solid var(--line); }
+    .today-cell { display: block; }
     .today-cell .label { display: block; margin-bottom: 6px; color: var(--muted); }
     .today-cell strong { display: block; font-family: var(--serif); font-size: 1.4rem; font-weight: 500; color: var(--ink); line-height: 1.25; }
     .today-cell .sub { font-size: 15px; color: var(--muted); }
@@ -153,32 +154,29 @@
     .is-open .status-dot { background: #2e8b57; box-shadow: 0 0 0 4px rgba(46, 139, 87, .18); }
 
     /* Sections */
-    .section { padding: 96px 0; }
+    .section { padding: 88px 0; }
     .section-head { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 48px; align-items: end; margin-bottom: 44px; }
     .section-head h2 { font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.05; margin-top: 12px; }
 
     /* Room band */
-    .room { position: relative; background: var(--ink); color: var(--paper); overflow: hidden; }
+    .room { position: relative; width: min(100% - var(--gutter) * 2, var(--wrap)); margin: 88px auto 0; border-radius: 32px; background: var(--ink); color: var(--paper); overflow: hidden; }
     .room picture, .room img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .room img { object-fit: cover; object-position: center; }
     .room::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(14, 13, 10, .82), rgba(14, 13, 10, .35) 55%, rgba(14, 13, 10, .15)); }
-    .room-copy { position: relative; z-index: 2; min-height: 540px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding-block: 72px; }
+    .room-copy { position: relative; z-index: 2; width: auto; margin: 0; min-height: 500px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 56px; }
     .room-copy .label { color: var(--gold); }
     .room-copy h2 { color: #fff; font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1.04; }
     .room-copy p { max-width: 30em; font-size: 1.1rem; color: #ece3d2; }
 
     /* Highlights */
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
-    .card h3 { font-size: 1.65rem; line-height: 1.15; letter-spacing: -.01em; }
-    .card p { flex: 1; }
-    .card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-    .card-price { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; color: var(--ink); }
-    .card-tag { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+    .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+    .pick-tag { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .pick h3 { font-size: 1.7rem; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 10px; }
+    .pick-price { margin-top: 14px; font-family: var(--serif); font-size: 1.35rem; font-weight: 500; color: var(--ink); }
 
     /* Menu */
-    .menu-section { background: var(--surface); border-block: 1px solid var(--line); }
-    .menu-tabs { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 28px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+    .menu-section { padding-top: 0; }
+    .menu-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 44px; }
     .menu-tabs a {
       display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px;
       border: 1.5px solid var(--line-strong); font-size: 15.5px; font-weight: 600; color: var(--ink); white-space: nowrap;
@@ -190,9 +188,8 @@
     .menu-panel h3 { font-size: 1.9rem; margin-bottom: 20px; }
     .tabs-on .menu-panel { margin-top: 0; }
     .tabs-on .menu-panel h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .items { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; }
-    .item { padding: 22px 0; border-top: 1px solid var(--line); }
-    .tabs-on .item:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+    .items { display: grid; grid-template-columns: 1fr 1fr; gap: 0 72px; }
+    .item { padding-bottom: 34px; }
     .item-head { display: flex; align-items: baseline; gap: 12px; }
     .item-head h4 { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--ink); line-height: 1.25; letter-spacing: -.005em; }
     .item-head .dots { flex: 1; min-width: 20px; border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-5px); }
@@ -201,17 +198,14 @@
     .item .extra { color: var(--muted); font-size: 15px; }
     .opts { margin-top: 10px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15.5px; line-height: 1.5; }
     .opts dt { font-weight: 700; color: var(--ink); }
-    .menu-note { margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 16px; color: var(--muted); }
+    .menu-note { font-size: 16px; color: var(--muted); }
     .menu-note strong { color: var(--ink); }
-    .menu-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
-    .callout { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
-    .callout strong { display: block; font-family: var(--serif); font-size: 1.25rem; font-weight: 500; color: var(--ink); }
-    .callout span { font-size: 15px; color: var(--muted); }
-    .callout .text-link { flex: none; font-size: 15.5px; }
+    .menu-links { display: flex; flex-wrap: wrap; gap: 12px 48px; margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--line); font-size: 16px; color: var(--muted); }
+    .menu-links .text-link { margin-left: 6px; }
 
     /* Reviews band */
-    .reviews { background: var(--green); color: #dfe7df; }
-    .reviews-inner { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; padding-block: 76px; }
+    .reviews { width: min(100% - var(--gutter) * 2, var(--wrap)); margin-inline: auto; border-radius: 32px; background: var(--green); color: #dfe7df; }
+    .reviews-inner { width: auto; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; padding: 64px 56px; }
     .reviews .label { color: var(--gold); }
     .reviews h2 { color: #fff; font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.08; margin: 12px 0 14px; }
     .reviews p { max-width: 34em; }
@@ -220,8 +214,7 @@
     /* Visit */
     .visit-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: stretch; }
     .visit h2 { font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.05; margin: 12px 0 28px; }
-    .facts { border-top: 1px solid var(--line); }
-    .fact { display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .fact { display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 11px 0; }
     .fact dt { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
     .fact dd { color: var(--ink); }
     .fact dd a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
@@ -231,7 +224,7 @@
     .hours-table .closed td, .hours-table .closed th { color: var(--muted); }
     .hours-table .is-today th, .hours-table .is-today td { font-weight: 700; color: var(--green); }
     .visit-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .map { min-height: 460px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #e6e0d2; }
+    .map { min-height: 460px; border-radius: 32px; overflow: hidden; background: #e6e0d2; }
     .map iframe { width: 100%; height: 100%; min-height: 460px; border: 0; display: block; }
 
     /* Footer */
@@ -246,9 +239,8 @@
 
     @media (max-width: 1000px) {
       .site-nav { gap: 24px; }
-      .hero-copy { padding-right: 40px; }
-      .cards { grid-template-columns: 1fr; }
-      .card { padding: 26px; }
+      .hero { gap: 40px; }
+      .picks { grid-template-columns: 1fr; gap: 36px; }
       .footer-top { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 900px) {
@@ -256,34 +248,34 @@
       body { font-size: 16.5px; }
       .site-nav { display: none; }
       .brand img { height: 54px; }
-      .hero { grid-template-columns: 1fr; }
-      .hero-media { order: -1; min-height: 0; aspect-ratio: 3 / 2; }
+      .hero { grid-template-columns: 1fr; gap: 28px; padding-block: 8px 44px; }
+      .hero-media { order: -1; aspect-ratio: 4 / 3; max-height: none; border-radius: 22px; }
       .hero-media img { object-position: 20% 54%; }
-      .hero-copy { padding: 36px var(--gutter) 44px; gap: 18px; }
+      .hero-copy { gap: 18px; }
       .hero-sub { font-size: 1.1rem; }
       .hero-actions .btn { flex: 1 1 100%; }
-      .today-grid { grid-template-columns: 1fr; }
-      .today-cell, .today-cell:first-child { padding: 18px 0; border-left: 0; border-top: 1px solid var(--line); }
-      .today-cell:first-child { border-top: 0; }
+      .today-grid { grid-template-columns: 1fr; gap: 22px; padding-block: 28px; }
       .section { padding: 60px 0; }
       .section-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 30px; }
-      .room-copy { min-height: 440px; padding-block: 44px; }
+      .room { margin-top: 60px; border-radius: 22px; }
+      .room-copy { min-height: 420px; padding: 30px 24px; }
       .room::before { background: linear-gradient(180deg, rgba(14, 13, 10, .2) 30%, rgba(14, 13, 10, .88)); }
-      .menu-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); padding-bottom: 20px; margin-bottom: 26px; scrollbar-width: none; }
+      .menu-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); margin-bottom: 32px; scrollbar-width: none; }
       .menu-tabs::-webkit-scrollbar { display: none; }
       .items { grid-template-columns: 1fr; }
-      .tabs-on .item:nth-child(2) { border-top: 1px solid var(--line); padding-top: 22px; }
-      .menu-foot { grid-template-columns: 1fr; gap: 14px; margin-top: 40px; }
-      .callout { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; }
-      .reviews-inner { grid-template-columns: 1fr; gap: 28px; padding-block: 56px; }
+      .item { padding-bottom: 28px; }
+      .menu-links { flex-direction: column; margin-top: 24px; padding-top: 26px; }
+      .reviews { border-radius: 22px; }
+      .reviews-inner { grid-template-columns: 1fr; gap: 28px; padding: 40px 26px; }
       .visit-grid { grid-template-columns: 1fr; gap: 36px; }
       .fact { grid-template-columns: 92px 1fr; gap: 14px; }
       .visit-actions .btn { flex: 1 1 100%; }
+      .map { border-radius: 22px; }
       .map, .map iframe { min-height: 320px; }
       .footer-top { gap: 32px 24px; padding-block: 48px 36px; }
     }
     @media (max-width: 480px) {
-      .header-actions .btn { padding: 0 14px; }
+      .header-actions .btn { padding: 0 16px; }
       .footer-top { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -294,6 +286,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div id="top-sentinel" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -330,8 +323,8 @@
       </div>
       <figure class="hero-media">
         <picture>
-          <source type="image/avif" srcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" sizes="(max-width: 900px) 100vw, max(54vw, 1000px)">
-          <source type="image/webp" srcset="/public/assets/optimized/hero-exterior-800.webp 800w, /public/assets/optimized/hero-exterior-1200.webp 1200w, /public/assets/optimized/hero-exterior-1600.webp 1600w, /public/assets/optimized/hero-exterior-2400.webp 2400w" sizes="(max-width: 900px) 100vw, max(54vw, 1000px)">
+          <source type="image/avif" srcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" sizes="(max-width: 900px) 100vw, 800px">
+          <source type="image/webp" srcset="/public/assets/optimized/hero-exterior-800.webp 800w, /public/assets/optimized/hero-exterior-1200.webp 1200w, /public/assets/optimized/hero-exterior-1600.webp 1600w, /public/assets/optimized/hero-exterior-2400.webp 2400w" sizes="(max-width: 900px) 100vw, 800px">
           <img src="/public/assets/optimized/hero-exterior-1600.jpg" width="1600" height="1069" fetchpriority="high" decoding="async" alt="Sal's Tavern brick facade with the round Sal's Tavern hanging sign">
         </picture>
       </figure>
@@ -359,8 +352,8 @@
 
     <section class="room" aria-label="Inside Sal's Tavern">
       <picture>
-        <source type="image/avif" srcset="/public/assets/optimized/interior-bar-1100.avif 1100w, /public/assets/optimized/interior-bar-1600.avif 1600w, /public/assets/optimized/interior-bar-2200.avif 2200w" sizes="(max-width: 900px) 1050px, max(100vw, 1290px)">
-        <source type="image/webp" srcset="/public/assets/optimized/interior-bar-1100.webp 1100w, /public/assets/optimized/interior-bar-1600.webp 1600w, /public/assets/optimized/interior-bar-2200.webp 2200w" sizes="(max-width: 900px) 1050px, max(100vw, 1290px)">
+        <source type="image/avif" srcset="/public/assets/optimized/interior-bar-1100.avif 1100w, /public/assets/optimized/interior-bar-1600.avif 1600w, /public/assets/optimized/interior-bar-2200.avif 2200w" sizes="(max-width: 900px) 1050px, 1200px">
+        <source type="image/webp" srcset="/public/assets/optimized/interior-bar-1100.webp 1100w, /public/assets/optimized/interior-bar-1600.webp 1600w, /public/assets/optimized/interior-bar-2200.webp 2200w" sizes="(max-width: 900px) 1050px, 1200px">
         <img src="/public/assets/optimized/interior-bar-1600.jpg" width="1600" height="672" loading="lazy" decoding="async" alt="Warm interior bar at Sal's Tavern with stools, bottles, chalkboard specials, and pendant lights">
       </picture>
       <div class="wrap room-copy">
@@ -379,21 +372,24 @@
           </div>
           <p>A few favorites from the current menu, from French onion soup to smash burgers.</p>
         </div>
-        <div class="cards">
-          <article class="card">
+        <div class="picks">
+          <article class="pick">
+            <p class="pick-tag">House favorite</p>
             <h3>Sal’s Famous Smash Burger</h3>
             <p>American cheese, caramelized onions, and house made sauce.</p>
-            <div class="card-foot"><span class="card-price">$16</span><span class="card-tag">House favorite</span></div>
+            <p class="pick-price">$16</p>
           </article>
-          <article class="card">
+          <article class="pick">
+            <p class="pick-tag">Tavern starter</p>
             <h3>French Onion Soup</h3>
             <p>Classic recipe with Swiss, Gruyere, and Willhy Farms bread.</p>
-            <div class="card-foot"><span class="card-price">$12</span><span class="card-tag">Tavern starter</span></div>
+            <p class="pick-price">$12</p>
           </article>
-          <article class="card">
+          <article class="pick">
+            <p class="pick-tag">New on the menu</p>
             <h3>Chicago Style Italian Pork</h3>
             <p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera, and provolone on a sub roll.</p>
-            <div class="card-foot"><span class="card-price">$20</span><span class="card-tag">New on the menu</span></div>
+            <p class="pick-price">$20</p>
           </article>
         </div>
       </div>
@@ -592,16 +588,10 @@
           </ul>
         </div>
 
-        <div class="menu-foot">
-          <div class="callout">
-            <div><strong>Seasonal specials change.</strong><span>This week's specials are posted on Facebook.</span></div>
-            <a class="text-link" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Check Facebook</a>
-          </div>
-          <div class="callout">
-            <div><strong>Waiting on a table?</strong><span>Play Sal's Tavern Run — jump stools, dodge barrels, collect beers.</span></div>
-            <a class="text-link" href="/game.html">Play the game</a>
-          </div>
-        </div>
+        <p class="menu-links">
+          <span>Seasonal specials change.<a class="text-link" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Check Facebook</a></span>
+          <span>Waiting on a table?<a class="text-link" href="/game.html">Play Sal's Tavern Run</a></span>
+        </p>
       </div>
     </section>
 
@@ -691,6 +681,14 @@
   </footer>
 
   <script>
+    // --- Show the header's hairline only once the page has scrolled.
+    (function () {
+      const header = document.querySelector('.site-header');
+      const sentinel = document.getElementById('top-sentinel');
+      if (!header || !sentinel || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(entries => header.classList.toggle('is-stuck', !entries[0].isIntersecting)).observe(sentinel);
+    })();
+
     // --- Menu tabs. Without JavaScript every section simply shows, one after another.
     (function () {
       const nav = document.getElementById('menu-tabs');
