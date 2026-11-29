@@ -31,9 +31,10 @@ function nyParts(now = new Date()) {
   return { dateKey, weekKey: d.toISOString().slice(0, 10) };
 }
 
-function keys() {
+// ?game=pour reads the Pour & Slide boards; anything else reads Sal's Tavern Run.
+function keys(prefix) {
   const { dateKey, weekKey } = nyParts();
-  return { today: `sals-run:today:${dateKey}`, week: `sals-run:week:${weekKey}`, allTime: 'sals-run:all-time' };
+  return { today: `${prefix}:today:${dateKey}`, week: `${prefix}:week:${weekKey}`, allTime: `${prefix}:all-time` };
 }
 
 function parseRows(raw) {
@@ -59,7 +60,8 @@ module.exports = async function handler(req, res) {
   }
   if (!KV_URL || !KV_TOKEN) return json(res, 200, { today: [], week: [], allTime: [], configured: false, message: 'Vercel KV is not configured yet.' });
   try {
-    const k = keys();
+    const prefix = new URL(req.url, 'http://localhost').searchParams.get('game') === 'pour' ? 'sals-pour' : 'sals-run';
+    const k = keys(prefix);
     const [today, week, allTime] = await Promise.all([
       kv(['ZREVRANGE', k.today, 0, 9, 'WITHSCORES']),
       kv(['ZREVRANGE', k.week, 0, 9, 'WITHSCORES']),

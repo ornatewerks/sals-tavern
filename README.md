@@ -36,6 +36,17 @@ All art is drawn in code on the canvas; the old sprite sheet in `public/assets/`
 `game.html?debug` exposes `window.__salsCtl` for automated play-testing.
 The previous version is kept at `backups/game-before-arcade-upgrade.html`.
 
+## Pour & Slide (new game, in review)
+
+`pour.html` is a second game: pour a pint at the tap, then slide it down the bar to a coaster.
+
+- **Pour:** hold to pour. Where your thumb is sets the tilt (edge = tilted, middle = upright). Tilt keeps the foam down but the glass holds less, so you straighten as it fills. Letting go with the glass at least 80% full sends it after a short pause.
+- **Slide:** flick the pint up the bar. Stop distance grows with flick speed; off the side or the far end is a smash.
+- **Scoring:** up to 100 for the pour and 100 for the slide, multiplied by a streak of perfect serves, plus a speed bonus. Three strikes (smash, sent back, too slow) end the shift.
+- **Artwork:** photoreal layers in `public/assets/optimized/pour-*-v1.webp` (tap scene, bar scene, empty glass on black, full pint, foam and beer textures). The beer, foam and stream are drawn in code between the photo layers; the glass highlights are added with a `screen` blend. Positions measured on the artwork are constants at the top of the script (`SC`, `GL`, `BAR`, `PINT`), so replacing an image means re-measuring those.
+- **Leaderboard:** same API as the runner with `game=pour`, stored under separate `sals-pour:*` keys.
+- **Testing:** add `?debug` for `window.__pour` hooks, `?debug&grid` to draw the bar's perspective grid.
+
 ## Next upgrade direction
 
 The next version should become a full-screen iOS-style tavern runner:

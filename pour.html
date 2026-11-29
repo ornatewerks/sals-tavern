@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Pour &amp; Slide — Sal's Tavern</title>
+  <meta name="description" content="Pour the perfect pint and slide it down the bar. A game from Sal's Tavern in Hoosick Falls, NY." />
+  <meta name="theme-color" content="#0d0a07" />
+  <link rel="icon" href="/public/assets/optimized/favicon-64.png" />
+  <link rel="preload" as="image" href="/public/assets/optimized/pour-scene-v1.webp" />
+  <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/fraunces-latin-v1.woff2" crossorigin />
+  <style>
+    @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 500 800; font-display: swap; src: url(/public/assets/fonts/fraunces-latin-v1.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/public/assets/fonts/inter-tight-latin-v2.woff2) format('woff2'); }
+    :root {
+      --ink: #0d0a07; --cream: #fff6e4; --muted: #d3c4a8; --gold: #e6b765; --red: #e2543f; --green: #173b2d;
+      --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --stage-w: 100vw;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; background: var(--ink); color: var(--cream); font-family: var(--sans); overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .hud { position: fixed; left: 50%; top: 0; transform: translateX(-50%); width: var(--stage-w); padding: calc(env(safe-area-inset-top) + 12px) 16px 0; pointer-events: none; z-index: 5; text-shadow: 0 1px 10px rgba(0,0,0,.75); }
+    .hud[hidden] { display: none; }
+    .hud-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+    .icon-btn { pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(13,10,7,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 13px; letter-spacing: 2px; padding-left: 2px; }
+    .score-wrap { text-align: center; line-height: 1; }
+    .score { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 9vmin, 48px); font-variant-numeric: tabular-nums; }
+    .mult { height: 16px; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+    .strikes { display: flex; gap: 6px; justify-content: flex-end; }
+    .strikes i { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1px rgba(0,0,0,.4); transition: background .2s, transform .2s; }
+    .strikes i.gone { background: var(--red); transform: scale(.7); opacity: .8; }
+    .ticket { margin: 10px auto 0; max-width: 340px; text-align: center; }
+    .ticket-main { display: flex; justify-content: center; align-items: baseline; gap: 10px; font-weight: 700; font-size: 15px; }
+    .ticket-main #tBeer { font-family: var(--serif); font-size: 19px; }
+    .ticket-main #tSeat { color: var(--gold); letter-spacing: .04em; }
+    .ticket-bar { height: 4px; margin: 8px auto 0; width: 62%; border-radius: 4px; background: rgba(255,246,228,.22); overflow: hidden; }
+    .ticket-bar i { display: block; height: 100%; width: 100%; border-radius: 4px; background: var(--gold); transform-origin: left center; }
+    .ticket-bar i.low { background: var(--red); }
+    .ticket-hint { min-height: 34px; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--cream); text-wrap: balance; }
+
+    .toast { position: fixed; left: 50%; top: max(31%, 250px); transform: translate(-50%, -50%) scale(.9); width: var(--stage-w); padding: 0 18px; text-align: center; pointer-events: none; opacity: 0; z-index: 6; text-shadow: 0 2px 18px rgba(0,0,0,.85); }
+    .toast strong { display: block; font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 9vmin, 46px); line-height: 1.05; }
+    .toast span { display: block; margin-top: 6px; font-size: 15px; font-weight: 700; letter-spacing: .04em; color: var(--gold); }
+    .toast.show { animation: toast 1.5s ease-out both; }
+    .toast.bad strong { color: #ff8b76; }
+    .toast.small { top: max(24%, 205px); }
+    .toast.small strong { font-size: clamp(22px, 6.5vmin, 30px); }
+    @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.86); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -58%) scale(1); } }
+
+    .sheet { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px 22px calc(env(safe-area-inset-bottom) + 24px); background: linear-gradient(180deg, rgba(13,10,7,.72), rgba(13,10,7,.9)); overflow: auto; }
+    .sheet[hidden] { display: none; }
+    .sheet-inner { width: min(100%, 400px); text-align: center; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+    .sheet h1 { margin: 10px 0 8px; font-family: var(--serif); font-weight: 700; font-size: clamp(40px, 12vmin, 60px); line-height: 1; }
+    .sheet p { margin: 0 auto; max-width: 320px; font-size: 16px; line-height: 1.45; color: var(--muted); }
+    .steps { margin: 22px 0 0; padding: 0; list-style: none; text-align: left; display: grid; gap: 12px; counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 15px; line-height: 1.35; color: var(--cream); }
+    .steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--ink); background: var(--gold); }
+    .stats { margin: 20px 0 0; padding: 0; display: flex; justify-content: center; gap: 26px; }
+    .stats div { text-align: center; }
+    .stats dt { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .stats dd { margin: 4px 0 0; font-family: var(--serif); font-weight: 700; font-size: 26px; }
+    .btn { display: block; width: 100%; margin-top: 22px; padding: 16px 20px; border: 0; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+    .btn[disabled] { opacity: .6; }
+    .btn.ghost { margin-top: 12px; background: rgba(255,246,228,.12); color: var(--cream); }
+    .links { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
+    .links button, .links a { background: none; border: 0; padding: 8px 2px; font-size: 14px; font-weight: 700; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,246,228,.4); }
+    .best { margin-top: 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+    .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: end center; background: rgba(0,0,0,.6); }
+    .modal[hidden] { display: none; }
+    .modal-card { width: min(100%, 440px); max-height: 88dvh; overflow: auto; padding: 22px 22px calc(env(safe-area-inset-bottom) + 22px); border-radius: 28px 28px 0 0; background: #1a1410; }
+    @media (min-width: 640px) { .modal { place-items: center; } .modal-card { border-radius: 28px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .modal-head h2 { margin: 0; font-family: var(--serif); font-size: 26px; }
+    .modal-head p { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+    .close { width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: rgba(255,246,228,.1); font-size: 22px; line-height: 1; }
+    .tabs { display: flex; gap: 6px; margin: 16px 0 8px; }
+    .tabs button { flex: 1; padding: 9px 6px; border: 0; border-radius: 999px; background: rgba(255,246,228,.08); font-size: 13px; font-weight: 700; }
+    .tabs button[aria-selected="true"] { background: var(--gold); color: var(--ink); }
+    .rows { display: grid; }
+    .row { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: baseline; padding: 11px 2px; border-bottom: 1px solid rgba(255,246,228,.09); font-size: 15px; }
+    .row .rk { color: var(--muted); font-weight: 700; }
+    .row .nm { font-weight: 700; }
+    .row .nm small { margin-left: 8px; font-weight: 500; color: var(--muted); }
+    .row .sc { font-family: var(--serif); font-weight: 700; font-size: 18px; }
+    .empty { padding: 18px 2px; color: var(--muted); font-size: 15px; }
+    .field { margin-top: 14px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .field input { width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: rgba(255,246,228,.1); color: var(--cream); font: inherit; font-size: 16px; -webkit-user-select: text; user-select: text; }
+    .form-note { min-height: 20px; margin-top: 12px; font-size: 14px; color: var(--gold); }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+<canvas id="game" role="img" aria-label="Pour and Slide: pour a pint at the tap, then slide it down the bar."></canvas>
+
+<div class="hud" id="hud" hidden>
+  <div class="hud-top">
+    <button class="icon-btn" id="pauseBtn" aria-label="Pause">❚❚</button>
+    <div class="score-wrap"><div class="score" id="score">0</div><div class="mult" id="mult"></div></div>
+    <div class="strikes" id="strikes" aria-label="Strikes"><i></i><i></i><i></i></div>
+  </div>
+  <div class="ticket">
+    <div class="ticket-main"><span id="tBeer"></span><span id="tSeat"></span></div>
+    <div class="ticket-bar"><i id="tBar"></i></div>
+    <div class="ticket-hint" id="tHint"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"><strong id="toastMain"></strong><span id="toastSub"></span></div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-inner">
+    <div class="eyebrow" id="sheetEyebrow">Sal's Tavern · Hoosick Falls</div>
+    <h1 id="sheetTitle">Pour &amp; Slide</h1>
+    <p id="sheetText">Pour the perfect pint, then slide it down the bar to the right seat.</p>
+    <ol class="steps" id="howTo">
+      <li>Hold to pour. Start with your thumb out at the edge, so the glass tilts.</li>
+      <li>Slide your thumb to the middle as it fills. Let go near the top.</li>
+      <li>Flick the pint up the bar so it stops on the coaster.</li>
+    </ol>
+    <dl class="stats" id="stats" hidden>
+      <div><dt>Served</dt><dd id="stServed">0</dd></div>
+      <div><dt>Perfect</dt><dd id="stPerfect">0</dd></div>
+      <div><dt>Best streak</dt><dd id="stStreak">0</dd></div>
+    </dl>
+    <button class="btn" id="startBtn" disabled>Loading…</button>
+    <button class="btn ghost" id="submitBtn" hidden>Put my score on the board</button>
+    <div class="best" id="bestLine"></div>
+    <div class="links">
+      <button id="boardBtn">Leaderboard</button>
+      <button id="soundBtn">Sound: off</button>
+      <a href="/">Back to Sal's</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="boardModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <div class="modal-head"><div><h2 id="boardTitle">Leaderboard</h2><p id="boardNote">Daily, weekly and all-time scores.</p></div><button class="close" data-close="boardModal" aria-label="Close">×</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-board="today" aria-selected="true">Today</button><button role="tab" data-board="week" aria-selected="false">This week</button><button role="tab" data-board="allTime" aria-selected="false">All time</button></div>
+    <div class="rows" id="boardRows"></div>
+  </div>
+</div>
+
+<div class="modal" id="submitModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <div class="modal-head"><div><h2 id="submitTitle">Put your name on the board.</h2><p>The weekly champion wins a Sal's Tavern prize. Phone is optional and never public.</p></div><button class="close" data-close="submitModal" aria-label="Close">×</button></div>
+    <form id="scoreForm">
+      <div class="field"><label for="playerName">Name (2–12 characters)</label><input id="playerName" name="playerName" maxlength="12" autocomplete="nickname" required /></div>
+      <div class="field"><label for="playerPhone">Phone (optional)</label><input id="playerPhone" name="playerPhone" inputmode="tel" autocomplete="tel" placeholder="Only for prize contact" /></div>
+      <div class="form-note" id="formNote"></div>
+      <button class="btn" id="sendScoreBtn" type="submit">Submit score</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('game'), ctx = cv.getContext('2d', { alpha: false });
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const DEBUG = /[?&]debug/.test(location.search), GRID = /[?&]grid/.test(location.search);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+
+// ------------------------------------------------------------------ assets
+const ASSET = '/public/assets/optimized/';
+const SRC = { scene: 'pour-scene-v1.webp', bar: 'pour-bar-v1.webp', glass: 'pour-glass-v1.webp', pint: 'pour-pint-v1.webp', foam: 'pour-foam-v1.webp', beer: 'pour-beer-v1.webp' };
+const IMG = {}; let ready = false;
+function loadAll() {
+  let left = Object.keys(SRC).length, failed = false;
+  $('startBtn').disabled = true; $('startBtn').textContent = 'Loading…';
+  for (const k in SRC) {
+    const im = new Image();
+    im.onload = () => { if (--left === 0 && !failed) onReady(); };
+    im.onerror = () => { failed = true; $('startBtn').disabled = false; $('startBtn').textContent = 'Couldn’t load. Tap to retry'; };
+    im.src = ASSET + SRC[k]; IMG[k] = im;
+  }
+}
+
+// Positions measured on the artwork. u/v are fractions of the 9:16 scene image.
+const SC = { spU: .4987, spV: .3393, trayV: .866 };
+// Pint glass artwork: origin at the middle of the base, units are image pixels, y up.
+const GL = { w: 488, h: 836, ox: 244, oy: 818, rimH: 792, rimHalf: 206, poly: [[-206, 792], [206, 792], [139, 86], [-143, 86]] };
+// Bar scene: vanishing point, lens and camera height (in bar widths). X is across the bar, Z along it.
+const BAR = { vx: .486, vy: .28, f: .667, hc: .6227, skew: .0403, z0: .8, zLine: 1.4, zEnd: 8.4, decel: 3.9, half: .5 };
+const PINT = { w: 608, h: 1024, bx: 290, by: 985, rim: 577, foamY: 385 };
+const TH_MAX = 30 * Math.PI / 180, FILL_T = 3.4, FOAM_X = 3.2, STREAM_V = 2.6;
+
+const BEERS = {
+  lager: { name: 'House Lager', stream: '#eeb432', tint: null, foam: .30, flow: 1, head: [.09, .20] },
+  amber: { name: 'Amber Ale', stream: '#c9792b', tint: '#dc8d48', foam: .27, flow: 1.06, head: [.08, .19] },
+  ipa: { name: 'Hazy IPA', stream: '#eaa33a', tint: '#f6bd6a', haze: .22, foam: .38, flow: 1.12, head: [.10, .22] },
+  stout: { name: 'Dry Stout', stream: '#2a150b', tint: '#2a160c', foam: .34, flow: .82, head: [.14, .28], foamTint: '#e6c9a0' }
+};
+const NAMES = ['Dan', 'Mary', 'Pete', 'Lou', 'Rosie', 'Hank', 'Tina', 'Walt', 'Deb', 'Gus', 'Kate', 'Ray', 'June', 'Artie', 'Bev', 'Mick', 'Nora', 'Stan', 'Dot', 'Frank'];
+
+// ------------------------------------------------------------------ layout
+const V = { w: 0, h: 0, dpr: 1 }, ST = { x: 0, w: 0, h: 0, W9: 0 };
+const P = { gs: 0, spX: 0, spY: 0, trayY: 0, gap: 0, cap: 0, maxTab: [] };
+const sx = u => ST.x + ST.w / 2 + (u - .5) * ST.W9, sy = v => v * ST.h;
+function resize() {
+  const w = innerWidth, h = innerHeight; let dpr = Math.min(devicePixelRatio || 1, 2);
+  if (w * h * dpr * dpr > 2.6e6) dpr = Math.sqrt(2.6e6 / (w * h));
+  V.w = w; V.h = h; V.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  ST.h = h; ST.W9 = h * 9 / 16; ST.w = Math.min(w, ST.W9); ST.x = (w - ST.w) / 2;
+  document.documentElement.style.setProperty('--stage-w', ST.w + 'px');
+  P.gs = .38 * h / GL.h; P.spX = sx(SC.spU); P.spY = sy(SC.spV); P.trayY = sy(SC.trayV); P.gap = .035 * h;
+  P.cap = area(worldPoly(glassPose(0)));
+  P.maxTab = []; for (let i = 0; i <= 24; i++) P.maxTab.push(maxFrac(worldPoly(glassPose(i / 24))));
+}
+
+// ------------------------------------------------------------------ glass geometry (frame: x from the spout, y in screen px)
+function glassPose(t) {
+  const th = t * TH_MAX, Hr = GL.rimH * P.gs, rh = GL.rimHalf * P.gs, c = Math.cos(th), s = Math.sin(th);
+  const plx = lerp(0, -.62 * rh, t), ply = -Hr, pwy = lerp(P.trayY - Hr, P.spY + P.gap, t);
+  return { th, c, s, bx: -(plx * c - ply * s), by: pwy - (plx * s + ply * c) };
+}
+function toWorld(pose, x, yUp) { const lx = x * P.gs, ly = -yUp * P.gs; return [pose.bx + lx * pose.c - ly * pose.s, pose.by + lx * pose.s + ly * pose.c]; }
+function worldPoly(pose) { return GL.poly.map(p => toWorld(pose, p[0], p[1])); }
+function clipBelow(poly, yl) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], ia = a[1] >= yl, ib = b[1] >= yl;
+    if (ia) out.push(a);
+    if (ia !== ib) { const t = (yl - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * t, yl]); }
+  }
+  return out;
+}
+function area(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+function levelFor(poly, frac) {
+  let lo = Infinity, hi = -Infinity; for (const p of poly) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+  if (frac <= 0) return hi;
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (area(clipBelow(poly, m)) > frac * P.cap) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function maxFrac(poly) { return area(clipBelow(poly, Math.max(poly[0][1], poly[1][1]))) / P.cap; }
+function wallHit(poly) { // where a vertical line under the spout meets the inside of the glass
+  let y = -Infinity;
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if ((a[0] <= 0) !== (b[0] <= 0)) { const t = (0 - a[0]) / (b[0] - a[0]); y = Math.max(y, a[1] + (b[1] - a[1]) * t); } }
+  return y === -Infinity ? P.trayY : y;
+}
+function idealTilt(content) { for (let i = 24; i >= 0; i--) if (P.maxTab[i] >= content + .13) return i / 24; return 0; }
+
+// ------------------------------------------------------------------ state
+const S = { mode: 'menu', state: 'pour', paused: false, t: 0, until: 0, score: 0, strikes: 0, served: 0, perfects: 0, streak: 0, bestStreak: 0, n: 0, lastZ: 0, fade: 0, fadeDir: 0, fadeFn: null, shake: 0, startedAt: 0, plays: Number(store.get('salsPourPlays', 0)), best: Number(store.get('salsPourBest', 0)), submitted: false, sessionId: '' };
+let scene = 'pour', order = null;
+const pour = { t: 0, tT: 0, side: 1, b: 0, f: 0, spilled: 0, open: false, flowing: false, head: 0, tail: 0, sendAt: 0, poly: null, pose: null, yBeer: 0, yFoam: 0, impact: 0, wall: 0, score: 0, bubbles: [] };
+const sl = { X: 0, Z: BAR.z0, vx: 0, vz: 0, grab: null, zoom: 1, intro: 0, charge: -1, trail: 0, hidden: false };
+const inp = { down: false, x: 0, y: 0, id: -1, kbTilt: 0, kbL: false, kbR: false, kbUsed: false };
+const parts = [];
+
+function makeOrder(n) {
+  const pool = n < 2 ? ['lager'] : n < 5 ? ['lager', 'amber'] : n < 9 ? ['lager', 'amber', 'ipa'] : ['lager', 'amber', 'ipa', 'stout'];
+  const key = pool[Math.floor(Math.random() * pool.length)];
+  const zr = n < 3 ? [2.2, 3.2] : n < 8 ? [2.0, 4.0] : [1.9, 4.7];
+  let Z = 0; for (let i = 0; i < 8; i++) { Z = rnd(zr[0], zr[1]); if (Math.abs(Z - S.lastZ) > .45) break; }
+  S.lastZ = Z;
+  const X = n < 4 ? 0 : rnd(-1, 1) * Math.min(.22, .05 * (n - 3));
+  const T = Math.max(7, 18 - n * .35);
+  return { n, key, beer: BEERS[key], flow: BEERS[key].flow * (1 + Math.min(n, 40) * .02), X, Z, seat: Math.max(1, Math.round((Z - 1.5) / .4)), name: NAMES[Math.floor(Math.random() * NAMES.length)], T, time: T, pour: 0, slide: 0, hints: n < 2 && S.plays <= 4 };
+}
+
+function startGame() {
+  audioInit();
+  Object.assign(S, { mode: 'play', paused: false, t: 0, score: 0, strikes: 0, served: 0, perfects: 0, streak: 0, bestStreak: 0, n: 0, lastZ: 0, fade: 0, fadeDir: 0, shake: 0, startedAt: performance.now(), submitted: false, sessionId: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) });
+  S.plays++; store.set('salsPourPlays', S.plays);
+  $('sheet').hidden = true; $('hud').hidden = false; parts.length = 0;
+  nextOrder();
+}
+function nextOrder() {
+  order = makeOrder(S.n++);
+  scene = 'pour'; S.state = 'pour';
+  Object.assign(pour, { t: 0, tT: 0, b: 0, f: 0, spilled: 0, open: false, flowing: false, head: P.spY, tail: P.spY, sendAt: 0, score: 0 });
+  pour.bubbles.length = 0; pour.ghost = 1; inp.down = false; inp.kbTilt = 0;
+  setHint(order.hints ? 'Hold at the edge to pour, then slide to the middle as it fills.' : '');
+  hud();
+}
+function beginSend() { S.state = 'send'; pour.open = false; pour.tT = 0; S.until = S.t + .45; setHint(''); }
+function scorePour() {
+  const total = pour.b + pour.f, head = total > 0 ? pour.f / total : 0, [lo, hi] = order.beer.head;
+  const fill = clamp((total - .5) / .42, 0, 1) * 100;
+  const hs = head < lo ? 100 - (lo - head) / lo * 70 : head > hi ? clamp(100 - (head - hi) / (.6 - hi) * 100, 0, 100) : 100;
+  order.pour = clamp(Math.round(.4 * fill + .6 * hs - pour.spilled * 220), 0, 100);
+  order.head = head; order.total = total;
+  const note = pour.spilled > .04 ? 'spilled some' : head > hi ? 'too much foam' : head < lo ? 'a bit flat' : total < .88 ? 'a little short' : 'good head';
+  toast(order.pour >= 88 ? 'Perfect pour' : order.pour >= 65 ? 'Decent pour' : 'Rough pour', 'Pour ' + order.pour + ' · ' + note, order.pour < 45, true);
+}
+function enterAim() {
+  scene = 'bar'; S.state = 'aim';
+  Object.assign(sl, { X: 0, Z: BAR.z0, vx: 0, vz: 0, grab: null, zoom: 1, intro: REDUCED ? 0 : order.n < 3 ? 1.2 : .8, charge: -1, hidden: false }); sl.introT = sl.intro || 1;
+  setHint(order.n < 3 && S.plays <= 4 ? 'Flick the pint up the bar to the coaster.' : '');
+  hud();
+}
+function launch(vz, vx) {
+  sl.grab = null; sl.vz = clamp(vz, 0, 15); sl.vx = clamp(vx, -1.2, 1.2); S.state = 'slide'; setHint(''); sfx.slide(true);
+}
+function settle() {
+  sfx.slide(false);
+  const dist = Math.hypot(sl.X - order.X, sl.Z - order.Z);
+  const slide = dist <= .14 ? 100 : clamp(Math.round(100 * (1 - (dist - .14) / 1.5)), 0, 100);
+  order.slide = slide;
+  const q = (order.pour + slide) / 2;
+  if (q < 35) return strike('Sent back', slide < 30 ? 'Nowhere near the seat' : 'They wanted a better pour');
+  const perfect = order.pour >= 88 && slide >= 88;
+  S.streak = perfect ? S.streak + 1 : 0; S.bestStreak = Math.max(S.bestStreak, S.streak); if (perfect) S.perfects++;
+  const mult = 1 + Math.min(S.streak, 8) * .25;
+  const pts = Math.round((order.pour + slide) * mult + 50 * clamp(order.time / order.T, 0, 1));
+  S.score += pts; S.served++;
+  toast(perfect ? 'Perfect serve' : q >= 75 ? 'Nice one' : q >= 55 ? 'Good enough' : 'Sloppy', 'Pour ' + order.pour + ' · Slide ' + slide + ' · +' + pts, false);
+  if (slide >= 88) { sfx.clink(); buzz(20); } else sfx.thud();
+  S.state = 'result'; S.until = S.t + 1.5; hud();
+}
+function strike(main, sub) {
+  S.strikes++; S.streak = 0; sfx.slide(false); sfx.bad(); buzz([30, 40, 60]);
+  toast(main, sub, true); S.state = 'result'; S.until = S.t + 1.6; setHint(''); hud();
+}
+function smash(px, py) {
+  sl.hidden = true; S.shake = .35; sfx.smash();
+  for (let i = 0; i < 26; i++) parts.push({ sp: 'bar', x: px, y: py, vx: rnd(-1, 1) * ST.h * .28, vy: rnd(-.55, -.05) * ST.h, g: ST.h * 1.6, life: rnd(.5, 1), r: rnd(1.5, 4.5), col: i % 3 ? 'rgba(255,255,255,.85)' : order.beer.stream });
+  strike('Smashed', 'That one hit the floor');
+}
+function endGame() {
+  S.mode = 'over'; S.fade = 0; S.fadeDir = 0; $('hud').hidden = true;
+  if (S.score > S.best) { S.best = S.score; store.set('salsPourBest', S.best); }
+  $('sheetEyebrow').textContent = 'Shift over'; $('sheetTitle').textContent = S.score.toLocaleString();
+  $('sheetText').textContent = S.score >= S.best && S.score > 0 ? 'New personal best.' : S.served ? 'Three strikes. Back behind the bar?' : 'Rough night. Give it another go.';
+  $('howTo').hidden = true; $('stats').hidden = false;
+  $('stServed').textContent = S.served; $('stPerfect').textContent = S.perfects; $('stStreak').textContent = S.bestStreak;
+  $('startBtn').textContent = 'Pour again'; $('submitBtn').hidden = S.score <= 0; $('submitBtn').disabled = false; $('submitBtn').textContent = 'Put my score on the board';
+  bestLine(); $('sheet').hidden = false; scene = 'pour';
+}
+function bestLine() { $('bestLine').textContent = S.best ? 'Your best: ' + S.best.toLocaleString() : ''; }
+function startFade(fn) { if (S.fadeDir === 0) { S.fadeDir = 1; S.fadeFn = fn; } }
+
+// ------------------------------------------------------------------ HUD
+let hintText = null;
+function setHint(t) { if (t !== hintText) { hintText = t; $('tHint').textContent = t; } }
+function hud() {
+  $('score').textContent = S.score.toLocaleString();
+  $('mult').textContent = S.streak > 0 ? 'x' + (1 + Math.min(S.streak, 8) * .25) + ' streak' : '';
+  [...$('strikes').children].forEach((el, i) => el.classList.toggle('gone', i < S.strikes));
+  if (order) { $('tBeer').textContent = order.beer.name; $('tSeat').textContent = 'Seat ' + order.seat + ' · ' + order.name; }
+}
+function toast(main, sub, bad, small) {
+  const el = $('toast'); $('toastMain').textContent = main; $('toastSub').textContent = sub || '';
+  el.className = 'toast' + (bad ? ' bad' : '') + (small ? ' small' : ''); void el.offsetWidth; el.classList.add('show');
+}
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
+
+// ------------------------------------------------------------------ update
+function update(dt) {
+  S.t += dt; if (S.shake > 0) S.shake -= dt;
+  if (S.fadeDir) { S.fade += S.fadeDir * dt / .2; if (S.fade >= 1) { S.fade = 1; S.fadeDir = -1; const fn = S.fadeFn; S.fadeFn = null; if (fn) fn(); } else if (S.fade <= 0) { S.fade = 0; S.fadeDir = 0; } }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  if (S.state === 'pour') { readTilt(dt); updatePour(dt); if (S.state === 'pour') tick(dt); }
+  else if (S.state === 'send') { updatePour(dt); if (S.t >= S.until && !S.fadeDir) { scorePour(); startFade(enterAim); S.until = Infinity; } }
+  else if (S.state === 'aim') {
+    if (sl.intro > 0) sl.intro -= dt; else { tick(dt); if (sl.charge >= 0) sl.charge += dt; }
+  }
+  else if (S.state === 'slide') updateSlide(dt);
+  else if (S.state === 'result') { if (S.t >= S.until && !S.fadeDir) { S.until = Infinity; if (S.strikes >= 3) startFade(endGame); else startFade(nextOrder); } }
+  // camera follows the pint down the bar
+  let mT = 1;
+  if (scene === 'bar') {
+    if (S.state === 'aim' && sl.intro > 0) mT = lerp(clamp(.2 / (BAR.f * BAR.hc / order.Z), 1, 2.2), 1, smooth(.35, 1, 1 - sl.intro / sl.introT));
+    else if ((S.state === 'slide' || S.state === 'result') && !sl.hidden) mT = clamp(.34 / (BAR.f * BAR.hc / sl.Z), 1, 2.2);
+    else if (S.state === 'result') mT = sl.zoom;
+  }
+  sl.zoom = S.state === 'aim' && sl.intro > 0 ? mT : sl.zoom + (mT - sl.zoom) * Math.min(1, dt * 4);
+  const bar = $('tBar'); if (order) { const k = clamp(order.time / order.T, 0, 1); bar.style.transform = 'scaleX(' + k.toFixed(3) + ')'; bar.classList.toggle('low', k < .25); }
+}
+function tick(dt) { order.time -= dt; if (order.time <= 0) { order.time = 0; pour.open = false; sfx.pour(false, 0); strike('Too slow', order.name + ' walked out'); } }
+
+function readTilt(dt) {
+  if (inp.kbUsed) {
+    inp.kbTilt = clamp(inp.kbTilt + ((inp.kbR ? 1 : 0) - (inp.kbL ? 1 : 0)) * 1.4 * dt, -1, 1);
+    const want = inp.kbTilt < 0 ? -1 : 1; if (want !== pour.side && pour.t < .06) pour.side = want;
+    pour.tT = want === pour.side ? Math.abs(inp.kbTilt) : 0;
+  } else if (inp.down) {
+    const dx = inp.x - P.spX, ad = Math.abs(dx), want = dx < 0 ? 1 : -1; // the base of the glass follows your thumb
+    if (ad > ST.w * .05 && want !== pour.side && pour.t < .06) pour.side = want;
+    pour.tT = want === pour.side || ad <= ST.w * .05 ? clamp((ad - ST.w * .05) / (ST.w * .33), 0, 1) : 0;
+  }
+}
+function updatePour(dt) {
+  const B = order.beer;
+  pour.t += (pour.tT - pour.t) * Math.min(1, dt * 11);
+  const pose = pour.pose = glassPose(pour.t), poly = pour.poly = worldPoly(pose);
+  let total = pour.b + pour.f;
+  pour.yFoam = levelFor(poly, total); pour.yBeer = levelFor(poly, pour.b); pour.wall = wallHit(poly);
+  pour.impact = total > .002 ? Math.min(pour.wall, pour.yFoam) : pour.wall;
+  // the stream takes a moment to fall, and the last of it still lands after you let go
+  const v = STREAM_V * ST.h * dt;
+  if (pour.open) { pour.tail = P.spY; pour.head = Math.min(pour.impact, Math.max(pour.head, P.spY) + v); }
+  else if (pour.head > P.spY) { pour.tail += v; pour.head = Math.min(pour.impact, pour.head + v); if (pour.tail >= pour.head) pour.head = pour.tail = P.spY; }
+  pour.flowing = pour.head >= pour.impact - 1 && pour.head > pour.tail;
+  if (pour.flowing) {
+    const q = order.flow * dt / FILL_T, fall = clamp((pour.impact - P.spY) / (P.trayY - P.spY), 0, 1);
+    const phi = B.foam * lerp(.45 + .6 * fall, .12 + .2 * (1 - pour.t), smooth(.2, .6, pour.t));
+    pour.b += q * (1 - phi); pour.f += q * phi * FOAM_X;
+    if (Math.random() < dt * 26 && pour.bubbles.length < 60) pour.bubbles.push({ x: rnd(-90, 90), y: rnd(100, 300), r: rnd(1.5, 4), v: rnd(120, 260) });
+    if (Math.random() < dt * 18) parts.push({ sp: 'pour', x: rnd(-6, 6), y: pour.impact, vx: rnd(-1, 1) * ST.h * .09, vy: -rnd(.05, .2) * ST.h, g: ST.h * 1.5, life: .28, r: rnd(1, 2.4), col: 'rgba(255,244,214,.85)' });
+  } else if (Math.random() < dt * 5 && pour.b > .1 && pour.bubbles.length < 40) pour.bubbles.push({ x: rnd(-110, 110), y: 96, r: rnd(1, 2.6), v: rnd(70, 150) });
+  const d = pour.f * .035 * dt; pour.f -= d; pour.b += d / FOAM_X;
+  let ex = pour.b + pour.f - maxFrac(poly);
+  if (ex > 0) {
+    const df = Math.min(pour.f, ex); pour.f -= df; ex -= df; pour.b -= ex; pour.spilled += df * .5 + ex;
+    const low = poly[0][1] > poly[1][1] ? poly[0] : poly[1];
+    if (Math.random() < .7) parts.push({ sp: 'pour', x: low[0] + rnd(-3, 3), y: low[1], vx: (low === poly[1] ? 1 : -1) * rnd(.01, .06) * ST.h, vy: 0, g: ST.h * 1.7, life: .7, r: rnd(2, 4), col: pour.f > .02 ? 'rgba(255,240,210,.9)' : B.stream });
+    if (pour.spilled > .03 && order.hints) setHint('Spilling! Slide to the middle sooner.');
+  }
+  total = pour.b + pour.f;
+  for (let i = pour.bubbles.length - 1; i >= 0; i--) { const b = pour.bubbles[i]; b.x -= pose.s * b.v * dt; b.y += pose.c * b.v * dt; b.x += Math.sin(S.t * 9 + i) * 10 * dt; if (toWorld(pose, b.x, b.y)[1] < pour.yBeer + 2) pour.bubbles.splice(i, 1); }
+  sfx.pour(pour.flowing, total);
+  if (S.state !== 'pour') return;
+  if (!pour.open && pour.head <= P.spY) {
+    if (total >= .8) { if (!pour.sendAt) pour.sendAt = S.t + .9; else if (S.t >= pour.sendAt) beginSend(); }
+    else if (total > .05 && !order.hints) setHint('Keep pouring.');
+  }
+}
+function pourPress() { if (S.state !== 'pour') return; pour.open = true; pour.sendAt = 0; if (!order.hints) setHint(''); }
+function pourRelease() { pour.open = false; }
+
+function proj(X, Z) { const dv = BAR.f * BAR.hc / Z; return { u: BAR.vx + BAR.skew * dv + BAR.f * X / Z * 16 / 9, v: BAR.vy + dv, ppb: BAR.f / Z * ST.h }; }
+function updateSlide(dt) {
+  const sp = Math.hypot(sl.vx, sl.vz), ns = Math.max(0, sp - BAR.decel * dt);
+  if (sp > 0) { sl.vx *= ns / sp; sl.vz *= ns / sp; }
+  sl.X += sl.vx * dt; sl.Z += sl.vz * dt; sfx.slideLevel(ns);
+  const p = proj(sl.X, sl.Z);
+  if (Math.abs(sl.X) > BAR.half - .07) return smash(sx(p.u), sy(p.v));
+  if (sl.Z > BAR.zEnd) return smash(sx(p.u), sy(p.v));
+  if (ns === 0) settle();
+}
+function grabStart(x, y, t) { if (S.state !== 'aim' || sl.intro > 0) return; const p = proj(sl.X, sl.Z); sl.grab = { x0: x, y0: y, v0: p.v, X0: sl.X, hist: [[t, x, y]] }; }
+function grabMove(x, y, t) {
+  const g = sl.grab; if (!g || S.state !== 'aim') return;
+  g.hist.push([t, x, y]); while (g.hist.length > 2 && t - g.hist[0][0] > 90) g.hist.shift();
+  const vLine = BAR.vy + BAR.f * BAR.hc / BAR.zLine, vMax = BAR.vy + BAR.f * BAR.hc / (BAR.z0 * .9);
+  const v = clamp(g.v0 + (y - g.y0) / ST.h, vLine, vMax);
+  sl.Z = BAR.f * BAR.hc / (v - BAR.vy); sl.X = clamp(g.X0 + (x - g.x0) / (BAR.f / sl.Z * ST.h), -.3, .3);
+  if (v <= vLine + 1e-4) grabEnd();
+}
+function grabEnd() {
+  const g = sl.grab; if (!g) return; sl.grab = null;
+  const a = g.hist[0], b = g.hist[g.hist.length - 1], dtm = (b[0] - a[0]) / 1000;
+  if (dtm < .012) return;
+  const up = -(b[2] - a[2]) / dtm / ST.h; // screen heights per second, towards the far end
+  if (up < .35) return;
+  sl.lastUp = up;
+  const dist = .75 * Math.pow(up, 1.1), vz = Math.sqrt(2 * BAR.decel * dist);
+  launch(vz, clamp((b[1] - a[1]) / Math.max(1, a[2] - b[2]), -.6, .6) * vz * .3);
+}
+
+// ------------------------------------------------------------------ drawing
+const tint = {}; let blurScene = null, blurBar = null;
+function onReady() {
+  ready = true;
+  for (const k in BEERS) { // tinted pint for each beer
+    const B = BEERS[k], c = document.createElement('canvas'); c.width = PINT.w; c.height = PINT.h; const g = c.getContext('2d');
+    g.drawImage(IMG.pint, 0, 0);
+    if (B.tint) {
+      g.globalCompositeOperation = 'multiply';
+      const gr = g.createLinearGradient(0, PINT.foamY - 40, 0, PINT.foamY + 30); gr.addColorStop(0, B.foamTint || '#ffffff'); gr.addColorStop(1, B.tint);
+      g.fillStyle = gr; g.fillRect(0, 0, PINT.w, PINT.h);
+      if (B.tint === BEERS.stout.tint) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .55; const g2 = g.createLinearGradient(0, PINT.foamY - 10, 0, PINT.foamY + 40); g2.addColorStop(0, 'rgba(20,10,5,0)'); g2.addColorStop(1, '#140a05'); g.fillStyle = g2; g.fillRect(0, PINT.foamY - 10, PINT.w, PINT.h); g.globalAlpha = 1; }
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(IMG.pint, 0, 0);
+    }
+    tint[k] = c;
+  }
+  const mk = im => { const c = document.createElement('canvas'); c.width = 36; c.height = 64; c.getContext('2d').drawImage(im, 0, 0, 36, 64); return c; };
+  blurScene = mk(IMG.scene); blurBar = mk(IMG.bar);
+  $('startBtn').disabled = false; $('startBtn').textContent = S.mode === 'over' ? 'Pour again' : 'Start your shift';
+}
+
+function draw() {
+  ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  ctx.fillStyle = '#0d0a07'; ctx.fillRect(0, 0, V.w, V.h);
+  if (!ready) return;
+  if (ST.x > 1) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(scene === 'bar' ? blurBar : blurScene, 0, 0, V.w, V.h); ctx.fillStyle = 'rgba(13,10,7,.62)'; ctx.fillRect(0, 0, V.w, V.h); }
+  if (ST.x > 1) for (const d of [-1, 1]) { const x = d < 0 ? ST.x : ST.x + ST.w, eg = ctx.createLinearGradient(x, 0, x + d * 60, 0); eg.addColorStop(0, 'rgba(0,0,0,.55)'); eg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = eg; ctx.fillRect(d < 0 ? x - 60 : x, 0, 60, V.h); }
+  ctx.save(); ctx.beginPath(); ctx.rect(ST.x, 0, ST.w, ST.h); ctx.clip();
+  if (scene === 'bar') drawBar(); else drawPour();
+  const sc = ctx.createLinearGradient(0, 0, 0, ST.h * .3); sc.addColorStop(0, 'rgba(13,10,7,.78)'); sc.addColorStop(1, 'rgba(13,10,7,0)');
+  ctx.fillStyle = sc; ctx.fillRect(ST.x, 0, ST.w, ST.h * .3);
+  if (S.fade > 0) { ctx.fillStyle = 'rgba(8,6,4,' + S.fade + ')'; ctx.fillRect(ST.x, 0, ST.w, ST.h); }
+  ctx.restore();
+}
+
+function wave(y, amp, ph) { // a wobbly liquid surface across the glass, closed off below
+  const R = ST.h * .3; ctx.beginPath(); ctx.moveTo(-R, y + ST.h);
+  for (let x = -R; x <= R; x += 10) ctx.lineTo(x, y + (amp ? Math.sin(x * .09 + ph) * amp + Math.sin(x * .041 - ph * 1.3) * amp * .6 : 0));
+  ctx.lineTo(R, y + ST.h); ctx.closePath();
+}
+function drawPour() {
+  ctx.drawImage(IMG.scene, sx(0), 0, ST.W9, ST.h);
+  const playing = S.mode === 'play' && !!order;
+  const B = playing ? order.beer : BEERS.lager;
+  const t = playing ? pour.t : 0, pose = playing && pour.pose ? pour.pose : glassPose(0), poly = playing && pour.poly ? pour.poly : worldPoly(pose);
+  const gs = P.gs, total = playing ? pour.b + pour.f : 0;
+  ctx.save(); ctx.translate(P.spX, 0); ctx.scale(playing ? pour.side : 1, 1);
+  // contact shadow on the drip tray
+  if (t < .5) { ctx.save(); ctx.globalAlpha = (1 - t * 2) * .5; ctx.translate(pose.bx, P.trayY + 2); ctx.scale(1, .16); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, 190 * gs); sg.addColorStop(0, 'rgba(0,0,0,.9)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 190 * gs, 0, 7); ctx.fill(); ctx.restore(); }
+  // the stream
+  if (playing && pour.head > pour.tail + 1) {
+    const w = ST.h * .0105, y0 = pour.tail, y1 = pour.head, wob = Math.sin(S.t * 31) * w * .12;
+    const sg = ctx.createLinearGradient(-w, 0, w, 0); sg.addColorStop(0, B.stream); sg.addColorStop(.35, 'rgba(255,240,200,.95)'); sg.addColorStop(.6, B.stream); sg.addColorStop(1, 'rgba(60,30,5,.9)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-w, y0); ctx.lineTo(w, y0); ctx.lineTo(w * .72 + wob, y1); ctx.lineTo(-w * .72 + wob, y1); ctx.closePath(); ctx.fill();
+    if (pour.flowing && pour.wall < pour.yFoam - 2) { // beer running down the inside of the tilted glass
+      const a = poly[1], b = poly[2], k0 = (pour.wall - a[1]) / (b[1] - a[1]), k1 = clamp((pour.yFoam - a[1]) / (b[1] - a[1]), 0, 1);
+      ctx.strokeStyle = B.stream; ctx.globalAlpha = .8; ctx.lineWidth = w * 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], k0) - w * .8, pour.wall); ctx.lineTo(lerp(a[0], b[0], k1) - w * .8, pour.yFoam); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
+  // what is in the glass
+  if (total > .002) {
+    const amp = pour.flowing ? ST.h * .003 : 0, ph = S.t * 14;
+    ctx.save(); ctx.beginPath(); poly.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+    if (pour.f > .003) { // foam
+      ctx.save(); wave(pour.yFoam, amp, ph); ctx.clip();
+      const ts = ST.h * .2, x0 = -ST.h * .3; for (let x = x0; x < ST.h * .3; x += ts) for (let y = Math.floor(pour.yFoam / ts) * ts; y < pour.yBeer + ts; y += ts) ctx.drawImage(IMG.foam, x, y, ts + 1, ts + 1);
+      if (B.foamTint) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = B.foamTint; ctx.fillRect(x0, pour.yFoam - 20, ST.h * .6, ST.h); ctx.globalCompositeOperation = 'source-over'; }
+      const fg = ctx.createLinearGradient(0, pour.yFoam, 0, pour.yFoam + ST.h * .02); fg.addColorStop(0, 'rgba(255,255,255,.55)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = fg; ctx.fillRect(x0, pour.yFoam - 6, ST.h * .6, ST.h * .03);
+      ctx.restore();
+    }
+    ctx.save(); wave(pour.yBeer, amp * .7, ph + 2); ctx.clip();
+    ctx.save(); ctx.translate(pose.bx, pose.by); ctx.rotate(pose.th);
+    ctx.globalAlpha = .95; ctx.drawImage(IMG.beer, -215 * gs, -GL.rimH * gs - 8, 430 * gs, (GL.rimH - 70) * gs + 16); ctx.globalAlpha = 1;
+    if (B.tint) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = B.tint; ctx.fillRect(-230 * gs, -820 * gs, 460 * gs, 760 * gs); ctx.globalCompositeOperation = 'source-over'; }
+    if (B.haze) { ctx.fillStyle = 'rgba(244,190,110,' + B.haze + ')'; ctx.fillRect(-230 * gs, -820 * gs, 460 * gs, 760 * gs); }
+    ctx.fillStyle = B === BEERS.stout ? 'rgba(255,220,170,.5)' : 'rgba(255,250,225,.75)';
+    for (const b of pour.bubbles) { ctx.beginPath(); ctx.arc(b.x * gs, -b.y * gs, b.r * gs * 1.6, 0, 7); ctx.fill(); }
+    ctx.restore();
+    if (pour.flowing && pour.impact >= pour.yFoam - 3) { const tg = ctx.createRadialGradient(0, pour.yBeer, 0, 0, pour.yBeer, ST.h * .07); tg.addColorStop(0, 'rgba(255,246,220,' + (B === BEERS.stout ? .18 : .6) + ')'); tg.addColorStop(1, 'rgba(255,246,220,0)'); ctx.fillStyle = tg; ctx.fillRect(-ST.h * .08, pour.yBeer - 4, ST.h * .16, ST.h * .09); }
+    const ug = ctx.createLinearGradient(0, pour.yBeer, 0, pour.yBeer + ST.h * .022); ug.addColorStop(0, pour.f > .01 ? 'rgba(60,25,0,.4)' : 'rgba(255,240,200,.5)'); ug.addColorStop(1, 'rgba(60,25,0,0)'); ctx.fillStyle = ug; ctx.fillRect(-ST.h * .3, pour.yBeer - 4, ST.h * .6, ST.h * .03);
+    ctx.restore();
+    if (pour.f > .01) { ctx.fillStyle = B.foamTint || '#f6e7c8'; for (let i = 0; i < 26; i++) { const x = ((i * 53.7) % 100 / 100 - .5) * ST.h * .26, r = (1.2 + (i * 7 % 5) * .55) * gs * 2.2; ctx.beginPath(); ctx.arc(x, pour.yBeer + r * .5 + (i % 3) * r * .7, r, 0, 7); ctx.fill(); } }
+    ctx.restore();
+  }
+  // the glass itself: studio highlights added over everything behind it
+  ctx.save(); ctx.translate(pose.bx, pose.by); ctx.rotate(pose.th);
+  ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.beginPath(); ctx.moveTo(-224 * gs, -800 * gs); ctx.lineTo(224 * gs, -800 * gs); ctx.lineTo(160 * gs, 0); ctx.lineTo(-160 * gs, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.globalCompositeOperation = 'screen'; ctx.drawImage(IMG.glass, -GL.ox * gs, -GL.oy * gs, GL.w * gs, GL.h * gs); ctx.globalCompositeOperation = 'source-over';
+  if (playing && S.state === 'pour' && order.hints) { // ghost glass: the tilt to match
+    pour.ghost = lerp(pour.ghost || 0, idealTilt(pour.b + pour.f), .12);
+    if (Math.abs(pour.ghost - pour.t) > .1) {
+      ctx.restore(); ctx.save(); const gp = glassPose(pour.ghost), pts = [[-224, 800], [224, 800], [160, 0], [-160, 0]].map(q => toWorld(gp, q[0], q[1]));
+      ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(230,183,101,' + (.55 + .25 * Math.sin(S.t * 6)) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.translate(pose.bx, pose.by); ctx.rotate(pose.th);
+    }
+  }
+  if (playing && S.state === 'pour') { // gold bracket: where the foam should sit
+    const [lo, hi] = B.head, up = worldPoly(glassPose(0)), top = levelFor(up, .97), y1 = levelFor(up, .97 * (1 - hi)), y0 = levelFor(up, .97 * (1 - lo));
+    const hy = y => (P.trayY - y) / gs, wx = h => -(160 + (224 - 160) * h / 800) * gs - 9;
+    ctx.strokeStyle = 'rgba(230,183,101,.95)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.moveTo(wx(hy(top)) + 8, -hy(top) * gs); ctx.lineTo(wx(hy(top)), -hy(top) * gs); ctx.lineTo(wx(hy(y1)), -hy(y1) * gs);
+    ctx.moveTo(wx(hy(y1)) - 7, -hy(y1) * gs); ctx.lineTo(wx(hy(y1)) + 7, -hy(y1) * gs); ctx.moveTo(wx(hy(y0)) - 7, -hy(y0) * gs); ctx.lineTo(wx(hy(y0)) + 7, -hy(y0) * gs); ctx.stroke();
+  }
+  ctx.restore();
+  for (const p of parts) if (p.sp === 'pour') { ctx.globalAlpha = clamp(p.life * 4, 0, 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.restore();
+  if (!playing) return;
+  // tilt guide for the first couple of pints
+  if (order.hints && S.state === 'pour') {
+    const y = ST.h * .945, half = ST.w * .38, cx = P.spX, ideal = idealTilt(pour.b + pour.f);
+    ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,246,228,.3)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx - half, y); ctx.lineTo(cx + half, y); ctx.stroke();
+    const off = tt => ST.w * .05 + tt * ST.w * .33, dir = inp.down ? Math.sign(inp.x - cx) || 1 : -pour.side;
+    ctx.strokeStyle = 'rgba(230,183,101,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + dir * off(ideal), y, 15 + Math.sin(S.t * 6) * 2, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#fff6e4'; ctx.beginPath(); ctx.arc(cx + dir * off(pour.tT), y, 7, 0, 7); ctx.fill();
+  }
+  if (pour.sendAt && S.state === 'pour') { // about to be sent: a ring closes under the glass
+    const k = clamp(1 - (pour.sendAt - S.t) / .9, 0, 1), x = P.spX, y = P.trayY + ST.h * .05;
+    ctx.strokeStyle = 'rgba(255,246,228,.3)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#e6b765'; ctx.beginPath(); ctx.arc(x, y, 13, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke();
+  }
+}
+
+function drawBar() {
+  const m = sl.zoom, vxp = sx(BAR.vx), vyp = sy(BAR.vy);
+  ctx.save();
+  if (S.shake > 0) ctx.translate(rnd(-1, 1) * S.shake * 22, rnd(-1, 1) * S.shake * 22);
+  ctx.translate(vxp, vyp); ctx.scale(m, m); ctx.translate(-vxp, -vyp);
+  ctx.drawImage(IMG.bar, sx(0), 0, ST.W9, ST.h);
+  if (GRID) { ctx.strokeStyle = 'rgba(0,255,160,.7)'; ctx.lineWidth = 1; for (let Z = 1; Z <= 9; Z += .5) { const a = proj(-.5, Z), b = proj(.5, Z); ctx.beginPath(); ctx.moveTo(sx(a.u), sy(a.v)); ctx.lineTo(sx(b.u), sy(b.v)); ctx.stroke(); } for (const X of [-.5, 0, .5]) { const a = proj(X, .7), b = proj(X, 9); ctx.beginPath(); ctx.moveTo(sx(a.u), sy(a.v)); ctx.lineTo(sx(b.u), sy(b.v)); ctx.stroke(); } }
+  if (!order) { ctx.restore(); return; }
+  const ell = Z => BAR.hc / Math.hypot(BAR.hc, Z);
+  // coaster
+  const c = proj(order.X, order.Z), cx = sx(c.u), cy = sy(c.v), rx = .09 * c.ppb, ry = rx * ell(order.Z);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(cx + rx * .08, cy + ry * .22, rx * 1.04, ry * 1.04, 0, 0, 7); ctx.fill();
+  const cg = ctx.createRadialGradient(cx - rx * .3, cy - ry * .3, 0, cx, cy, rx); cg.addColorStop(0, '#d9b47e'); cg.addColorStop(1, '#a87b45');
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,55,20,.7)'; ctx.lineWidth = Math.max(.6, rx * .07); ctx.beginPath(); ctx.ellipse(cx, cy, rx * .78, ry * .78, 0, 0, 7); ctx.stroke();
+  if (S.state === 'aim' || S.state === 'slide') { const pu = 1.35 + Math.sin(S.t * 5) * .12; ctx.strokeStyle = 'rgba(230,183,101,.9)'; ctx.lineWidth = Math.max(1.2, rx * .1) / Math.sqrt(m); ctx.beginPath(); ctx.ellipse(cx, cy, rx * pu, ry * pu, 0, 0, 7); ctx.stroke(); }
+  // launch line
+  if (S.state === 'aim' && sl.intro <= 0) {
+    const a = proj(-.42, BAR.zLine), b = proj(.42, BAR.zLine);
+    ctx.setLineDash([8, 10]); ctx.strokeStyle = 'rgba(255,246,228,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx(a.u), sy(a.v)); ctx.lineTo(sx(b.u), sy(b.v)); ctx.stroke(); ctx.setLineDash([]);
+    if (!sl.grab && order.n < 3) { const g = proj(sl.X, sl.Z), k = (S.t * 1.1) % 1; ctx.strokeStyle = 'rgba(255,246,228,' + (.8 * (1 - k)) + ')'; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const yy = sy(g.v) - ST.h * (.27 + i * .035 + k * .04); ctx.beginPath(); ctx.moveTo(sx(g.u) - 14, yy + 10); ctx.lineTo(sx(g.u), yy); ctx.lineTo(sx(g.u) + 14, yy + 10); ctx.stroke(); } }
+  }
+  // the pint
+  if (!sl.hidden) {
+    const g = proj(sl.X, sl.Z), gx = sx(g.u), gy = sy(g.v), s = .125 * g.ppb / PINT.rim, im = tint[order.key] || IMG.pint, sp = Math.hypot(sl.vx, sl.vz);
+    const rr = .055 * g.ppb;
+    ctx.save(); ctx.translate(gx + rr * .25, gy + rr * .05); ctx.scale(1, ell(sl.Z)); const sg = ctx.createRadialGradient(0, 0, rr * .3, 0, 0, rr * 1.7); sg.addColorStop(0, 'rgba(0,0,0,.7)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, rr * 1.7, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(gx - PINT.w * s, gy, PINT.w * s * 2, PINT.h * s * .32); ctx.clip(); ctx.translate(gx, gy + (PINT.h - PINT.by) * s * .2); ctx.scale(1, -.5); ctx.globalAlpha = .16; ctx.drawImage(im, -PINT.bx * s, -PINT.by * s, PINT.w * s, PINT.h * s); ctx.restore();
+    if (sp > .4) { ctx.globalAlpha = clamp(sp / 9, 0, .35); const tr = proj(sl.X - sl.vx * .09, sl.Z - sl.vz * .09); ctx.drawImage(im, sx(tr.u) - PINT.bx * s, sy(tr.v) - PINT.by * s, PINT.w * s, PINT.h * s); ctx.globalAlpha = 1; }
+    ctx.drawImage(im, gx - PINT.bx * s, gy - PINT.by * s, PINT.w * s, PINT.h * s);
+  }
+  for (const p of parts) if (p.sp === 'bar') { ctx.globalAlpha = clamp(p.life * 3, 0, 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r / m, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.restore();
+  // name tag above the coaster, kept readable at any distance
+  if (S.state === 'aim' || (S.state === 'slide' && Math.abs(sl.Z - order.Z) > .7)) {
+    const tx = vxp + (cx - vxp) * m, ty = vyp + (cy - ry * 1.6 - vyp) * m - 14, label = order.name.toUpperCase();
+    ctx.font = '800 12px "Inter Tight", system-ui, sans-serif'; const tw = ctx.measureText(label).width + 18;
+    ctx.fillStyle = 'rgba(13,10,7,.78)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tx - tw / 2, ty - 11, tw, 22, 11) : ctx.rect(tx - tw / 2, ty - 11, tw, 22); ctx.fill();
+    ctx.fillStyle = '#e6b765'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, tx, ty + 1);
+  }
+  if (sl.charge >= 0) { // keyboard power meter
+    const k = .5 - .5 * Math.cos(sl.charge * 3.6), x = ST.x + ST.w - 26, y0 = ST.h * .9, hh = ST.h * .3;
+    ctx.fillStyle = 'rgba(13,10,7,.6)'; ctx.fillRect(x - 5, y0 - hh, 10, hh); ctx.fillStyle = '#e6b765'; ctx.fillRect(x - 5, y0 - hh * k, 10, hh * k);
+  }
+}
+
+// ------------------------------------------------------------------ sound (off until switched on)
+let AC = null, muted = store.get('salsMuted', '1') !== '0', nPour = null, nSlide = null;
+function audioInit() {
+  if (AC || muted) { if (AC && AC.state === 'suspended') AC.resume(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const mk = (type, f, q) => { const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = AC.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(AC.destination); s.start(); return { fl, g }; };
+    nPour = mk('bandpass', 700, 1.2); nSlide = mk('lowpass', 1100, .4);
+  } catch (_) { AC = null; }
+}
+function tone(f, dur, vol, type, slide) { if (!AC || muted) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur); }
+const sfx = {
+  pour(on, fill) { if (!nPour) return; const t = AC.currentTime; nPour.g.gain.setTargetAtTime(on && !muted ? .16 : 0, t, .04); nPour.fl.frequency.setTargetAtTime(520 + fill * 1500, t, .08); },
+  slide(on) { if (!nSlide) return; nSlide.g.gain.setTargetAtTime(on && !muted ? .12 : 0, AC.currentTime, .05); },
+  slideLevel(sp) { if (!nSlide) return; nSlide.g.gain.setTargetAtTime(muted ? 0 : clamp(sp / 8, 0, 1) * .16, AC.currentTime, .05); },
+  clink() { tone(2350, .5, .12); tone(3520, .35, .07); },
+  thud() { tone(180, .16, .14, 'triangle', 90); },
+  bad() { tone(220, .3, .12, 'sawtooth', 110); },
+  smash() { tone(3100, .25, .1, 'square', 900); tone(1900, .4, .08, 'triangle', 500); tone(140, .3, .16, 'sine', 60); }
+};
+function soundLabel() { $('soundBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on'); }
+
+// ------------------------------------------------------------------ input
+cv.addEventListener('pointerdown', e => {
+  if (S.mode !== 'play' || S.paused) return; e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  inp.down = true; inp.id = e.pointerId; inp.x = e.clientX; inp.y = e.clientY; inp.kbUsed = false; audioInit();
+  if (S.state === 'pour') pourPress(); else if (S.state === 'aim') grabStart(e.clientX, e.clientY, e.timeStamp);
+});
+cv.addEventListener('pointermove', e => { if (!inp.down || e.pointerId !== inp.id) return; inp.x = e.clientX; inp.y = e.clientY; if (S.state === 'aim' && S.mode === 'play' && !S.paused) grabMove(e.clientX, e.clientY, e.timeStamp); });
+const up = e => { if (e.pointerId !== inp.id) return; inp.down = false; if (S.state === 'pour') pourRelease(); else if (S.state === 'aim') grabEnd(); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+addEventListener('keydown', e => {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (S.mode === 'play') setPaused(!S.paused); return; }
+  if (S.mode !== 'play' || S.paused) return;
+  if (e.code === 'ArrowLeft') { inp.kbL = true; inp.kbUsed = true; e.preventDefault(); }
+  if (e.code === 'ArrowRight') { inp.kbR = true; inp.kbUsed = true; e.preventDefault(); }
+  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); inp.kbUsed = true; audioInit(); if (S.state === 'pour') pourPress(); else if (S.state === 'aim' && sl.intro <= 0) sl.charge = 0; }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft') inp.kbL = false; if (e.code === 'ArrowRight') inp.kbR = false;
+  if (e.code === 'Space') { if (S.state === 'pour') pourRelease(); else if (S.state === 'aim' && sl.charge >= 0) { const k = .5 - .5 * Math.cos(sl.charge * 3.6); sl.charge = -1; launch(lerp(2.6, 8.6, k), 0); } }
+});
+function setPaused(p) {
+  if (S.mode !== 'play') return; S.paused = p; pour.open = false; inp.down = false; sl.grab = null; sfx.pour(false, 0); sfx.slide(false);
+  if (p) { $('sheetEyebrow').textContent = 'Paused'; $('sheetTitle').textContent = 'Take a breath'; $('sheetText').textContent = 'Your order is waiting.'; $('howTo').hidden = false; $('stats').hidden = true; $('submitBtn').hidden = true; $('startBtn').textContent = 'Back to the bar'; bestLine(); }
+  $('sheet').hidden = !p;
+}
+$('pauseBtn').addEventListener('click', () => setPaused(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play' && !S.paused) setPaused(true); });
+$('startBtn').addEventListener('click', () => { if (!ready) return loadAll(); if (S.mode === 'play' && S.paused) return setPaused(false); startGame(); });
+$('soundBtn').addEventListener('click', () => { muted = !muted; store.set('salsMuted', muted ? '1' : '0'); soundLabel(); if (!muted) { audioInit(); tone(880, .15, .1); } else { sfx.pour(false, 0); sfx.slide(false); } });
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
+
+// ------------------------------------------------------------------ leaderboard
+let board = { today: [], week: [], allTime: [], configured: false }, boardTab = 'today';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function renderBoard() {
+  document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.board === boardTab)));
+  $('boardNote').textContent = board.configured ? 'Daily, weekly and all-time scores.' : 'The shared board is not connected yet, so this shows the best score on this device.';
+  const rows = board.configured ? (board[boardTab] || []) : (S.best ? [{ name: 'YOU', score: S.best }] : []);
+  $('boardRows').innerHTML = rows.length ? rows.slice(0, 10).map((r, i) => '<div class="row"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.name || 'PLAYER') + (r.beers ? '<small>' + Number(r.beers) + ' pints</small>' : '') + '</span><span class="sc">' + Number(r.score || 0).toLocaleString() + '</span></div>').join('') : '<div class="empty">No scores yet. Be the first.</div>';
+}
+async function openBoard() {
+  $('boardModal').hidden = false; $('boardRows').innerHTML = '<div class="empty">Loading…</div>';
+  try { const r = await fetch('/api/leaderboard?game=pour', { cache: 'no-store' }); board = await r.json(); } catch (_) { board = { today: [], week: [], allTime: [], configured: false }; }
+  renderBoard();
+}
+$('boardBtn').addEventListener('click', openBoard);
+document.querySelectorAll('[data-board]').forEach(b => b.addEventListener('click', () => { boardTab = b.dataset.board; renderBoard(); }));
+$('submitBtn').addEventListener('click', () => { $('formNote').textContent = ''; $('playerName').value = store.get('salsPlayerName', ''); $('submitModal').hidden = false; });
+$('scoreForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (S.submitted) return;
+  const name = $('playerName').value.trim(); if (name.length < 2) { $('formNote').textContent = 'Name needs at least 2 characters.'; return; }
+  store.set('salsPlayerName', name); $('sendScoreBtn').disabled = true; $('formNote').textContent = 'Sending…';
+  const payload = { game: 'pour', name, phone: $('playerPhone').value, score: S.score, beers: S.served, durationMs: Math.floor(performance.now() - S.startedAt), maxCombo: S.bestStreak, sessionId: S.sessionId };
+  try {
+    const r = await fetch('/api/submit-score', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }), d = await r.json();
+    if (d.ok) { S.submitted = true; $('formNote').textContent = d.isWeeklyLeader ? 'You are this week’s leader.' : 'On the board. This week: #' + (d.rankWeek || '–') + '.'; $('submitBtn').disabled = true; $('submitBtn').textContent = 'Score submitted'; }
+    else $('formNote').textContent = d.error || 'Could not submit the score.';
+  } catch (_) { $('formNote').textContent = 'Could not reach the leaderboard. Try again in a bit.'; }
+  $('sendScoreBtn').disabled = false;
+});
+
+// ------------------------------------------------------------------ boot
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+  if (S.mode === 'play' && !S.paused) update(dt);
+  draw(); requestAnimationFrame(frame);
+}
+addEventListener('resize', resize); addEventListener('orientationchange', resize);
+resize(); soundLabel(); bestLine(); loadAll(); requestAnimationFrame(frame);
+
+if (DEBUG) window.__pour = {
+  S, pour, sl, inp, P, ST, BAR, get order() { return order; }, get scene() { return scene; }, idealTilt,
+  hold(tilt, side) { inp.kbUsed = false; inp.down = true; inp.x = P.spX + (side || 1) * (ST.w * .05 + tilt * ST.w * .33 + (tilt > 0 ? .5 : -ST.w * .05)); if (!pour.open) pourPress(); },
+  letGo() { inp.down = false; pourRelease(); },
+  flick(vz, vx) { if (S.state === 'aim') { sl.intro = 0; launch(vz, vx || 0); } },
+  setBeer(k) { order.key = k; order.beer = BEERS[k]; hud(); }, proj
+};
+})();
+</script>
+</body>
+</html>

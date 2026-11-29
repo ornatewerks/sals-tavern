@@ -44,9 +44,10 @@ function nyParts(now = new Date()) {
   return { dateKey, weekKey: d.toISOString().slice(0, 10) };
 }
 
-function keys() {
+// Each game keeps its own boards: Sal's Tavern Run under sals-run, Pour & Slide under sals-pour.
+function keys(prefix) {
   const { dateKey, weekKey } = nyParts();
-  return { today: `sals-run:today:${dateKey}`, week: `sals-run:week:${weekKey}`, allTime: 'sals-run:all-time' };
+  return { today: `${prefix}:today:${dateKey}`, week: `${prefix}:week:${weekKey}`, allTime: `${prefix}:all-time` };
 }
 
 function sanitizeName(value) {
@@ -72,6 +73,15 @@ function validate(payload) {
   const sessionId = String(payload.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
 
   if (name.length < 2) return { error: 'Name must be at least 2 characters.' };
+  if (payload.game === 'pour') {
+    // Pour & Slide: "beers" is pints served. A serve takes a few seconds and is worth at most 650 points.
+    if (!Number.isInteger(beers) || beers < 1 || beers > 600) return { error: 'Invalid pint count.' };
+    if (!Number.isInteger(score) || score <= 0 || score > beers * 650) return { error: 'Score failed verification.' };
+    if (!Number.isInteger(durationMs) || durationMs < beers * 3500 || durationMs > 60 * 60 * 1000) return { error: 'Shift length failed verification.' };
+    if (!Number.isInteger(maxCombo) || maxCombo < 0 || maxCombo > beers) return { error: 'Streak failed verification.' };
+    if (!sessionId || sessionId.length < 8) return { error: 'Invalid game session.' };
+    return { prefix: 'sals-pour', name, phone, score, beers, durationMs, jumps: 0, slides: 0, obstaclesCleared: 0, nearMisses: 0, maxCombo, sessionId };
+  }
   if (!Number.isInteger(score) || score <= 0 || score > 600000) return { error: 'Invalid score.' };
   if (!Number.isInteger(beers) || beers < 0 || beers > 4000) return { error: 'Invalid beer count.' };
   if (!Number.isInteger(durationMs) || durationMs < 3000 || durationMs > 20 * 60 * 1000) return { error: 'Run length failed verification.' };
@@ -89,7 +99,7 @@ function validate(payload) {
   if (nearMisses > seconds * 3 + 10) return { error: 'Near-miss count failed verification.' };
   if (maxCombo > beers + nearMisses + obstaclesCleared + 8) return { error: 'Combo failed verification.' };
 
-  return { name, phone, score, beers, durationMs, jumps, slides, obstaclesCleared, nearMisses, maxCombo, sessionId };
+  return { prefix: 'sals-run', name, phone, score, beers, durationMs, jumps, slides, obstaclesCleared, nearMisses, maxCombo, sessionId };
 }
 
 async function rankFor(key, member) {
@@ -109,11 +119,11 @@ module.exports = async function handler(req, res) {
   const valid = validate(payload);
   if (valid.error) return json(res, 400, { ok: false, error: valid.error });
 
-  const sessionKey = `sals-run:session:${valid.sessionId}`;
+  const sessionKey = `${valid.prefix}:session:${valid.sessionId}`;
   try {
     const setResult = await kv(['SET', sessionKey, '1', 'EX', 60 * 60 * 24 * 30, 'NX']);
     if (setResult !== 'OK') return json(res, 409, { ok: false, error: 'This run was already submitted.' });
-    const k = keys();
+    const k = keys(valid.prefix);
     const publicMember = JSON.stringify({ id: valid.sessionId, name: valid.name, score: valid.score, beers: valid.beers, durationMs: valid.durationMs, createdAt: new Date().toISOString() });
     const privatePrizeContact = valid.phone ? JSON.stringify({ name: valid.name, phone: valid.phone, score: valid.score, createdAt: new Date().toISOString() }) : '';
     await Promise.all([
@@ -122,7 +132,7 @@ module.exports = async function handler(req, res) {
       kv(['ZADD', k.allTime, valid.score, publicMember]),
       kv(['EXPIRE', k.today, 60 * 60 * 24 * 3]),
       kv(['EXPIRE', k.week, 60 * 60 * 24 * 21]),
-      privatePrizeContact ? kv(['SET', `sals-run:contact:${valid.sessionId}`, privatePrizeContact, 'EX', 60 * 60 * 24 * 30]) : Promise.resolve(null)
+      privatePrizeContact ? kv(['SET', `${valid.prefix}:contact:${valid.sessionId}`, privatePrizeContact, 'EX', 60 * 60 * 24 * 30]) : Promise.resolve(null)
     ]);
     const [rankToday, rankWeek, rankAllTime] = await Promise.all([rankFor(k.today, publicMember), rankFor(k.week, publicMember), rankFor(k.allTime, publicMember)]);
     return json(res, 200, { ok: true, rankToday, rankWeek, rankAllTime, isWeeklyLeader: rankWeek === 1 });
