@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sal's Tavern — Reference Direction V2</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..800,40..100,0..1&family=Inter+Tight:wght@500;650;750;850&display=swap" rel="stylesheet">
+  <title>Sal's Tavern — Hoosick Falls, NY</title>
+  <meta name="description" content="Sal's Tavern in Hoosick Falls, NY — smash burgers, French onion soup, house cocktails, and weekly specials. 24 Classic St. Open Thursday–Sunday." />
+  <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/inter-tight-latin-v1.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/fraunces-latin-v1.woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" imagesizes="(max-width: 900px) max(100vw, 502px), max(calc(100vw - 460px), 1230px)">
   <style>
+    @font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/public/assets/fonts/fraunces-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:500;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:650;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:750;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:850;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
     :root{
       --paper:#f4efe3;
       --paper2:#ebe1cf;
@@ -27,12 +33,12 @@
     body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.36;background:
       radial-gradient(circle at 20% 10%, rgba(183,137,69,.16), transparent 34%),
       linear-gradient(rgba(25,22,18,.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(25,22,18,.025) 1px, transparent 1px);background-size:auto,42px 42px,42px 42px;mix-blend-mode:multiply}
+      linear-gradient(90deg, rgba(25,22,18,.025) 1px, transparent 1px);background-size:auto,42px 42px,42px 42px}
     a{color:inherit;text-decoration:none}
-    .top{position:sticky;top:0;z-index:10;background:rgba(244,239,227,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(25,22,18,.16)}
+    .top{position:sticky;top:0;z-index:10;background:rgba(244,239,227,.97);border-bottom:1px solid rgba(25,22,18,.16)}
     .nav{height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 38px;gap:24px;max-width:1480px;margin:0 auto}.nav-left,.nav-right{display:flex;gap:24px;align-items:center;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:850}.nav-right{justify-content:flex-end}.brand{text-align:center}.brand b{font-family:var(--serif);font-size:30px;letter-spacing:.02em}.brand small{display:block;font-size:10px;letter-spacing:.28em;color:var(--muted);margin-top:2px;text-transform:uppercase}.reserve{background:var(--green);color:#fff;padding:14px 20px;border:1px solid rgba(25,22,18,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
     .hero{display:grid;grid-template-columns:minmax(360px,460px) 1fr;min-height:700px;border-bottom:1px solid var(--line)}.hero-copy{padding:78px 52px 56px 68px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,var(--paper),var(--paper2))}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:900}.hero h1{font-family:var(--serif);font-size:68px;line-height:.92;margin:22px 0 18px;letter-spacing:-.045em;font-weight:500}.hero p{font-family:var(--serif);font-size:24px;line-height:1.25;margin:0;color:#2a241b}.actions{display:grid;gap:10px;margin-top:30px}.btn{display:flex;justify-content:space-between;align-items:center;padding:17px 19px;border:1px solid rgba(25,22,18,.74);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:900}.btn.dark{background:var(--ink);color:var(--paper)}.hours{border-top:1px solid var(--line);padding-top:22px;display:grid;gap:8px;font-size:14px;color:var(--muted)}.hours strong{color:var(--ink);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
-    .hero-art{position:relative;overflow:hidden;background:var(--green2);min-height:700px}.hero-art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(9,35,24,.10),rgba(9,35,24,.01) 38%,rgba(9,35,24,.20)),linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.18));pointer-events:none}.hero-photo{position:absolute;inset:0;margin:0}.hero-photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:8% 54%;filter:saturate(.9) contrast(1.02) brightness(.98)}.photo-tag{position:absolute;z-index:2;right:30px;bottom:28px;color:var(--paper);background:rgba(9,35,24,.82);border:1px solid rgba(244,239,227,.3);padding:12px 15px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:850;backdrop-filter:blur(10px)}
+    .hero-art{position:relative;overflow:hidden;background:var(--green2);min-height:700px}.hero-art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(9,35,24,.10),rgba(9,35,24,.01) 38%,rgba(9,35,24,.20)),linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.18));pointer-events:none}.hero-photo{position:absolute;inset:0;margin:0}.hero-photo picture{display:block;width:100%;height:100%}.hero-photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:8% 54%;filter:saturate(.9) contrast(1.02) brightness(.98)}.photo-tag{position:absolute;z-index:2;right:30px;bottom:28px;color:var(--paper);background:rgba(9,35,24,.82);border:1px solid rgba(244,239,227,.3);padding:12px 15px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:850;backdrop-filter:blur(10px)}
     .strip{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-bottom:1px solid var(--line);background:rgba(251,247,237,.46)}.strip div{padding:24px 34px;border-right:1px solid var(--line)}.strip div:last-child{border-right:0}.strip strong{display:block;font-family:var(--serif);font-size:25px;font-weight:500}.strip span{display:block;margin-top:6px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:850}
     .room-break{position:relative;min-height:70vh;border-bottom:1px solid var(--line);overflow:hidden;background:var(--ink)}.room-break img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;filter:saturate(.9) contrast(1.04) brightness(.84)}.room-break:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(14,13,10,.70),rgba(14,13,10,.12) 46%,rgba(14,13,10,.46)),linear-gradient(180deg,rgba(14,13,10,.08),rgba(14,13,10,.42))}.room-copy{position:relative;z-index:2;min-height:70vh;display:flex;flex-direction:column;justify-content:flex-end;width:min(560px,calc(100% - 48px));padding:64px 68px;color:var(--paper)}.room-copy .eyebrow{color:var(--gold)}.room-copy h2{font-family:var(--serif);font-size:66px;line-height:.92;letter-spacing:-.045em;font-weight:500;margin:18px 0 16px}.room-copy p{font-size:18px;line-height:1.45;color:#eadfca;margin:0;max-width:500px}.room-note{margin-top:26px;display:inline-flex;width:max-content;border:1px solid rgba(244,239,227,.28);background:rgba(9,35,24,.72);padding:12px 15px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:850;backdrop-filter:blur(10px)}
     .section{padding:86px 68px;border-bottom:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;gap:40px;align-items:end;margin-bottom:36px}.section h2{font-family:var(--serif);font-size:58px;line-height:.98;margin:0;font-weight:500;letter-spacing:-.04em}.section-head p{max-width:390px;font-size:16px;line-height:1.5;color:#473d31;margin:0}.handbill{background:#fbf7ed;border:1px solid rgba(25,22,18,.78);box-shadow:9px 9px 0 rgba(23,59,45,.12);padding:30px;max-width:1080px;margin:auto}.handbill-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:22px}.stamp{border:1px solid var(--red);color:var(--red);border-radius:50%;width:92px;height:92px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:11px;letter-spacing:.12em;transform:rotate(-7deg)}.handbill h3{font-family:var(--serif);font-size:70px;line-height:.88;margin:0;color:var(--red);font-weight:500}.specials{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px}.special{border-top:1px solid var(--line);padding-top:18px}.special b{font-family:var(--serif);font-size:28px;font-weight:500}.special p{font-size:15px;line-height:1.42;color:#4b4135}.price{font-size:12px;font-weight:900;color:var(--green);letter-spacing:.08em}
@@ -74,7 +80,11 @@
       </div>
       <div class="hero-art" aria-label="Sal's Tavern brick facade and hanging sign">
         <figure class="hero-photo">
-          <img src="public/assets/sals-tavern-exterior-ai-hero.png" alt="Sal's Tavern brick facade with the round Sal's Tavern hanging sign">
+          <picture>
+            <source type="image/avif" srcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" sizes="(max-width: 900px) max(100vw, 502px), max(calc(100vw - 460px), 1230px)">
+            <source type="image/webp" srcset="/public/assets/optimized/hero-exterior-800.webp 800w, /public/assets/optimized/hero-exterior-1200.webp 1200w, /public/assets/optimized/hero-exterior-1600.webp 1600w, /public/assets/optimized/hero-exterior-2400.webp 2400w" sizes="(max-width: 900px) max(100vw, 502px), max(calc(100vw - 460px), 1230px)">
+            <img src="/public/assets/optimized/hero-exterior-1600.jpg" width="1600" height="1069" fetchpriority="high" decoding="async" alt="Sal's Tavern brick facade with the round Sal's Tavern hanging sign">
+          </picture>
           <figcaption class="photo-tag">Historic brick · small-town bar</figcaption>
         </figure>
       </div>
@@ -87,7 +97,11 @@
     </section>
 
     <section class="room-break" aria-label="Inside Sal's Tavern bar room">
-      <img src="public/assets/sals-interior-bar.jpg" alt="Warm interior bar at Sal's Tavern with stools, bottles, chalkboard specials, and pendant lights">
+      <picture>
+        <source type="image/avif" srcset="/public/assets/optimized/interior-bar-1100.avif 1100w, /public/assets/optimized/interior-bar-1600.avif 1600w, /public/assets/optimized/interior-bar-2200.avif 2200w" sizes="(max-width: 900px) 1191px, max(100vw, 167vh)">
+        <source type="image/webp" srcset="/public/assets/optimized/interior-bar-1100.webp 1100w, /public/assets/optimized/interior-bar-1600.webp 1600w, /public/assets/optimized/interior-bar-2200.webp 2200w" sizes="(max-width: 900px) 1191px, max(100vw, 167vh)">
+        <img src="/public/assets/optimized/interior-bar-1600.jpg" width="1600" height="672" loading="lazy" decoding="async" alt="Warm interior bar at Sal's Tavern with stools, bottles, chalkboard specials, and pendant lights">
+      </picture>
       <div class="room-copy">
         <div class="eyebrow">Inside Sal's</div>
         <h2>A real tavern room.</h2>
@@ -106,7 +120,7 @@
         <div class="specials">
           <div class="special"><b>Sal’s Famous Smash Burger</b><p>American cheese, caramelized onions, and house made sauce.</p><div class="price">$16 · HOUSE FAVORITE</div></div>
           <div class="special"><b>French Onion Soup</b><p>Classic recipe with Swiss, Gruyere, and Willhy Farms bread.</p><div class="price">$12 · TAVERN STARTER</div></div>
-          <div class="special"><b>Pan Seared Chicken Sandwich</b><p>Marinated chicken breast, whiskey brown sugar bacon, cheddar, roasted garlic mayo, and Jack sauce.</p><div class="price">$20 · FULL MENU</div></div>
+          <div class="special"><b>Chicago Style Italian Pork</b><p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera, and provolone on a sub roll.</p><div class="price">$20 · NEW ON THE MENU</div></div>
         </div>
       </div>
     </section>
@@ -126,17 +140,16 @@
             <summary>Appetizers</summary>
             <div class="menu-list">
               <div class="menu-item"><b>French Onion Soup</b><span>$12</span><p>Classic recipe with Swiss, Gruyere cheese &amp; Willhy Farms bread.</p></div>
-              <div class="menu-item"><b>Totachos</b><span>$13</span><p>Tater tot nachos topped with house made pico de gallo, cheese sauce, sour cream crema &amp; cilantro.</p></div>
+              <div class="menu-item"><b>Totachos</b><span>$13</span><p>Tater tot nachos topped with house made pico de gallo, cheese sauce, sour cream crema &amp; cilantro. Add chili for $3.</p></div>
               <div class="menu-item"><b>Pan Fried Dumplings</b><span>$8</span><p>Pan seared pork &amp; vegetable dumplings served with sweet soy chili sauce.</p></div>
+              <div class="menu-item"><b>Sal’s Famous Chili</b><span>$10</span></div>
             </div>
           </details>
           <details class="menu-panel" open>
             <summary>Salads</summary>
             <div class="menu-list">
               <div class="menu-item"><b>Caesar Salad</b><span>$11</span><p>Romaine lettuce, parmesan cheese, house made croutons &amp; Caesar dressing.</p></div>
-              <div class="menu-item"><b>House Garden Salad</b><span>$10</span><p>Fresh mescaline greens with seasonal fresh vegetables, served with house made roasted garlic balsamic basil vinaigrette.</p></div>
-              <div class="menu-item"><b>Add Chicken</b><span>$6</span><p>Add grilled chicken to any salad.</p></div>
-              <div class="menu-item"><b>Add Mushroom Patti</b><span>$6</span><p>Add Sal's house made mushroom patti to any salad.</p></div>
+              <div class="menu-item"><b>Seasonal Salad</b><span>$18</span><p>Roasted delicata squash, roasted apples, sundried cranberries, pickled red onions, crumbled blue cheese &amp; house made croutons served over mixed greens. Choice of house made dressing: ranch, blue cheese, or maple vinaigrette.</p></div>
             </div>
           </details>
           <details class="menu-panel">
@@ -145,16 +158,17 @@
               <div class="menu-item"><b>Sal’s Famous Smash Burger</b><span>$16</span><p>American cheese, caramelized onions &amp; house made sauce. Add bacon jam for $2.</p></div>
               <div class="menu-item"><b>Jack Daniels Smash Burger</b><span>$18</span><p>Sauteed onions &amp; peppers, bacon jam, house made Jack sauce.</p></div>
               <div class="menu-item"><b>Jalapeno Smash Burger</b><span>$18</span><p>Jalapenos, crispy onion straws, spicy mayo, American cheese.</p></div>
-              <div class="menu-item"><b>Sal’s Mushroom Smash Burger</b><span>$18</span><p>House made mushroom patti, pan fried with butter, served with house made sauce, sauteed onions, American cheese.</p></div>
+              <div class="menu-item"><b>Sal’s Mushroom Smash Burger</b><span>$18</span><p>House made mushroom patti, pan fried with butter, served with house made sauce, sauteed onions, American cheese. Vegetarian “burger.”</p></div>
+              <div class="menu-item"><b>Build Your Own Smash Burger</b><span>$16</span><p>2 Sal’s Famous smash patties.<br>Choice of cheese: American, Swiss, cheddar, or provolone.<br>Add lettuce, tomato, onion, sauteed onions, crispy onions, sauteed mushrooms.<br>Add bacon jam $2 · Add bacon $2 · Add extra patty $4.<br>Choice of sauce: Sal’s burger sauce, garlic mayo, Jack sauce, or spicy mayo.</p></div>
             </div>
           </details>
           <details class="menu-panel">
             <summary>Mains</summary>
             <div class="menu-list">
               <div class="menu-item"><b>Chicken Pot Pie</b><span>$15</span><p>House made individual pot pies, traditional filling with toasted crumble topping.</p></div>
-              <div class="menu-item"><b>Pan Seared Chicken Sandwich</b><span>$20</span><p>Marinated chicken breast, whiskey brown sugar bacon, cheddar cheese, roasted garlic mayo &amp; Jack sauce served on toasted sesame bun.</p></div>
-              <div class="menu-item"><b>Pasta Puttanesca</b><span>$20</span><p>Fresh pappardelle pasta sauteed in olive oil with cherry tomatoes, roasted garlic, mixed olives, artichoke hearts &amp; capers.</p></div>
-              <div class="menu-item"><b>Philly Cheese Steak</b><span>$20</span><p>Tender sliced marinated steak, sauteed onions &amp; house made cheese sauce served on a hoagie roll.</p></div>
+              <div class="menu-item"><b>Pan Seared Chicken Wrap</b><span>$20</span><p>Marinated chicken breast, whiskey brown sugar bacon, cheddar cheese, roasted garlic mayo &amp; Jack sauce served in a fine herb wrap.</p></div>
+              <div class="menu-item"><b>Fettuccine Alfredo</b><span>$18</span><p>Fresh fettuccine pasta tossed in a Parmesan garlic cream sauce with a dollop of poached tomato compote and Italian parsley. Add chicken for $5 or Italian sausage for $5.</p></div>
+              <div class="menu-item"><b>Chicago Style Italian Pork</b><span>$20</span><p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera &amp; provolone cheese served on a sub roll. Dipped, half-dipped, or dry with a side of au jus.</p></div>
               <div class="menu-item"><b>Tavern Dog</b><span>$10</span><p>Two Sabrette hot dogs with house made relish. Add house made cheese sauce for $2 or house made meat sauce for $3.</p></div>
               <div class="menu-item"><b>Rotating Dessert Specials</b><span>Ask inside</span><p>Rotating dessert specials by Willhy Farms.</p></div>
             </div>
@@ -227,22 +241,25 @@
         <div class="info-line"><strong>Hours</strong><span>Closed Monday–Wednesday<br>Thursday 4pm–9pm<br>Friday 12pm–10pm<br>Saturday 12pm–10pm<br>Sunday 12pm–7pm</span></div>
         <div class="actions"><a class="btn dark" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener"><span>Open in Maps</span><span>→</span></a><a class="btn" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener"><span>Facebook Specials</span><span>→</span></a><a class="btn" href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener"><span>Yelp Reviews</span><span>→</span></a></div>
       </div>
-      <div class="map"><div class="map-inner"><iframe title="Google Map to Sal's Tavern" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?&q=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090&z=15&output=embed"></iframe></div></div>
+      <div class="map"><div class="map-inner"><iframe title="Google Map to Sal's Tavern" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?&q=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090&z=15&output=embed"></iframe></div></div>
     </section>
   </main>
 
   <script>
+    // Open the first menu section on phones, the first two on wider screens.
+    // Re-run only when the breakpoint flips: phone browsers fire `resize` every time
+    // the address bar hides while scrolling, which used to snap open sections shut.
+    const phoneLayout = window.matchMedia('(max-width: 900px)');
+    let tunedForPhone = null;
     const tuneMenuForScreen = () => {
-      const panels = [...document.querySelectorAll('.menu-panel')];
-      if (!panels.length) return;
-      if (window.matchMedia('(max-width: 900px)').matches) {
-        panels.forEach((panel, index) => panel.open = index === 0);
-      } else {
-        panels.forEach((panel, index) => panel.open = index < 2);
-      }
+      if (phoneLayout.matches === tunedForPhone) return;
+      tunedForPhone = phoneLayout.matches;
+      const openCount = tunedForPhone ? 1 : 2;
+      document.querySelectorAll('.menu-panel').forEach((panel, index) => { panel.open = index < openCount; });
     };
-    window.addEventListener('DOMContentLoaded', tuneMenuForScreen);
-    window.addEventListener('resize', tuneMenuForScreen);
+    tuneMenuForScreen();
+    if (phoneLayout.addEventListener) phoneLayout.addEventListener('change', tuneMenuForScreen);
+    else phoneLayout.addListener(tuneMenuForScreen);
   </script>
   <footer><div class="foot-brand">Sal's Tavern</div><div class="foot-links"><a href="#menu">Menu</a><a href="#reviews">Reviews</a><a href="/game.html">Game</a><a href="tel:+15182055097">Call</a><a href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">Directions</a><a href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Facebook</a><a href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener">Yelp</a></div></footer>
 </body>
