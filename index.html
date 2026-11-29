@@ -5,262 +5,788 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sal's Tavern — Hoosick Falls, NY</title>
   <meta name="description" content="Sal's Tavern in Hoosick Falls, NY — smash burgers, French onion soup, house cocktails, and weekly specials. 24 Classic St. Open Thursday–Sunday." />
-  <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/inter-tight-latin-v1.woff2" crossorigin>
+  <meta name="theme-color" content="#f6f1e7" />
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:title" content="Sal's Tavern — Hoosick Falls, NY" />
+  <meta property="og:description" content="Cold drinks. Hot food. Good company. Smash burgers and house cocktails on Classic Street, open Thursday–Sunday." />
+  <meta property="og:url" content="https://www.salstavern.com/" />
+  <meta property="og:image" content="https://www.salstavern.com/public/assets/optimized/hero-exterior-1600.jpg" />
+  <link rel="icon" type="image/png" href="/public/assets/optimized/favicon-64.png" />
+  <link rel="apple-touch-icon" href="/public/assets/app-icon-192.png" />
+  <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/inter-tight-latin-v2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/public/assets/fonts/fraunces-latin-v1.woff2" crossorigin>
-  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" imagesizes="(max-width: 900px) max(100vw, 502px), max(calc(100vw - 460px), 1230px)">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" imagesizes="(max-width: 900px) 100vw, max(54vw, 1000px)">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BarOrPub",
+    "name": "Sal's Tavern",
+    "url": "https://www.salstavern.com/",
+    "image": "https://www.salstavern.com/public/assets/optimized/hero-exterior-1600.jpg",
+    "telephone": "+1-518-205-5097",
+    "menu": "https://www.salstavern.com/#menu",
+    "servesCuisine": "American",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "24 Classic St",
+      "addressLocality": "Hoosick Falls",
+      "addressRegion": "NY",
+      "postalCode": "12090",
+      "addressCountry": "US"
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Thursday", "opens": "16:00", "closes": "21:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "12:00", "closes": "22:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "12:00", "closes": "19:00" }
+    ],
+    "sameAs": [
+      "https://www.facebook.com/people/Sals-Tavern/61581542078285/",
+      "https://www.yelp.com/biz/sals-tavern-hoosick-falls"
+    ]
+  }
+  </script>
   <style>
-    @font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/public/assets/fonts/fraunces-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:500;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:650;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:750;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    @font-face{font-family:'Inter Tight';font-style:normal;font-weight:850;font-display:swap;src:url(/public/assets/fonts/inter-tight-latin-v1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    :root{
-      --paper:#f4efe3;
-      --paper2:#ebe1cf;
-      --ink:#191612;
-      --muted:#706554;
-      --green:#173b2d;
-      --green2:#092318;
-      --red:#8f211f;
-      --gold:#b78945;
-      --line:rgba(25,22,18,.24);
-      --shadow:0 24px 80px rgba(19,13,6,.18);
-      --serif:'Fraunces', Georgia, serif;
-      --sans:'Inter Tight', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    @font-face {
+      font-family: 'Fraunces'; font-style: normal; font-weight: 500 800; font-display: swap;
+      src: url(/public/assets/fonts/fraunces-latin-v1.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
     }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.36;background:
-      radial-gradient(circle at 20% 10%, rgba(183,137,69,.16), transparent 34%),
-      linear-gradient(rgba(25,22,18,.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(25,22,18,.025) 1px, transparent 1px);background-size:auto,42px 42px,42px 42px}
-    a{color:inherit;text-decoration:none}
-    .top{position:sticky;top:0;z-index:10;background:rgba(244,239,227,.97);border-bottom:1px solid rgba(25,22,18,.16)}
-    .nav{height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 38px;gap:24px;max-width:1480px;margin:0 auto}.nav-left,.nav-right{display:flex;gap:24px;align-items:center;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:850}.nav-right{justify-content:flex-end}.brand{text-align:center}.brand b{font-family:var(--serif);font-size:30px;letter-spacing:.02em}.brand small{display:block;font-size:10px;letter-spacing:.28em;color:var(--muted);margin-top:2px;text-transform:uppercase}.reserve{background:var(--green);color:#fff;padding:14px 20px;border:1px solid rgba(25,22,18,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-    .hero{display:grid;grid-template-columns:minmax(360px,460px) 1fr;min-height:700px;border-bottom:1px solid var(--line)}.hero-copy{padding:78px 52px 56px 68px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,var(--paper),var(--paper2))}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:900}.hero h1{font-family:var(--serif);font-size:68px;line-height:.92;margin:22px 0 18px;letter-spacing:-.045em;font-weight:500}.hero p{font-family:var(--serif);font-size:24px;line-height:1.25;margin:0;color:#2a241b}.actions{display:grid;gap:10px;margin-top:30px}.btn{display:flex;justify-content:space-between;align-items:center;padding:17px 19px;border:1px solid rgba(25,22,18,.74);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:900}.btn.dark{background:var(--ink);color:var(--paper)}.hours{border-top:1px solid var(--line);padding-top:22px;display:grid;gap:8px;font-size:14px;color:var(--muted)}.hours strong{color:var(--ink);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
-    .hero-art{position:relative;overflow:hidden;background:var(--green2);min-height:700px}.hero-art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(9,35,24,.10),rgba(9,35,24,.01) 38%,rgba(9,35,24,.20)),linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.18));pointer-events:none}.hero-photo{position:absolute;inset:0;margin:0}.hero-photo picture{display:block;width:100%;height:100%}.hero-photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:8% 54%;filter:saturate(.9) contrast(1.02) brightness(.98)}.photo-tag{position:absolute;z-index:2;right:30px;bottom:28px;color:var(--paper);background:rgba(9,35,24,.82);border:1px solid rgba(244,239,227,.3);padding:12px 15px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:850;backdrop-filter:blur(10px)}
-    .strip{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-bottom:1px solid var(--line);background:rgba(251,247,237,.46)}.strip div{padding:24px 34px;border-right:1px solid var(--line)}.strip div:last-child{border-right:0}.strip strong{display:block;font-family:var(--serif);font-size:25px;font-weight:500}.strip span{display:block;margin-top:6px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:850}
-    .room-break{position:relative;min-height:70vh;border-bottom:1px solid var(--line);overflow:hidden;background:var(--ink)}.room-break img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;filter:saturate(.9) contrast(1.04) brightness(.84)}.room-break:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(14,13,10,.70),rgba(14,13,10,.12) 46%,rgba(14,13,10,.46)),linear-gradient(180deg,rgba(14,13,10,.08),rgba(14,13,10,.42))}.room-copy{position:relative;z-index:2;min-height:70vh;display:flex;flex-direction:column;justify-content:flex-end;width:min(560px,calc(100% - 48px));padding:64px 68px;color:var(--paper)}.room-copy .eyebrow{color:var(--gold)}.room-copy h2{font-family:var(--serif);font-size:66px;line-height:.92;letter-spacing:-.045em;font-weight:500;margin:18px 0 16px}.room-copy p{font-size:18px;line-height:1.45;color:#eadfca;margin:0;max-width:500px}.room-note{margin-top:26px;display:inline-flex;width:max-content;border:1px solid rgba(244,239,227,.28);background:rgba(9,35,24,.72);padding:12px 15px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:850;backdrop-filter:blur(10px)}
-    .section{padding:86px 68px;border-bottom:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;gap:40px;align-items:end;margin-bottom:36px}.section h2{font-family:var(--serif);font-size:58px;line-height:.98;margin:0;font-weight:500;letter-spacing:-.04em}.section-head p{max-width:390px;font-size:16px;line-height:1.5;color:#473d31;margin:0}.handbill{background:#fbf7ed;border:1px solid rgba(25,22,18,.78);box-shadow:9px 9px 0 rgba(23,59,45,.12);padding:30px;max-width:1080px;margin:auto}.handbill-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:22px}.stamp{border:1px solid var(--red);color:var(--red);border-radius:50%;width:92px;height:92px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:11px;letter-spacing:.12em;transform:rotate(-7deg)}.handbill h3{font-family:var(--serif);font-size:70px;line-height:.88;margin:0;color:var(--red);font-weight:500}.specials{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px}.special{border-top:1px solid var(--line);padding-top:18px}.special b{font-family:var(--serif);font-size:28px;font-weight:500}.special p{font-size:15px;line-height:1.42;color:#4b4135}.price{font-size:12px;font-weight:900;color:var(--green);letter-spacing:.08em}
-    .menu-board{border:1px solid rgba(25,22,18,.78);background:#fbf7ed;box-shadow:9px 9px 0 rgba(23,59,45,.12)}.menu-board-top{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;padding:30px;border-bottom:1px solid var(--ink)}.menu-board-top h3{font-family:var(--serif);font-size:64px;line-height:.9;margin:0;color:var(--red);font-weight:500}.menu-board-top p{margin:0;max-width:320px;line-height:1.42;color:#4b4135}.menu-panels{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}.menu-panel{background:var(--paper);padding:0}.menu-panel[open]{background:#f8f1e4}.menu-panel summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:25px 30px;font-family:var(--serif);font-size:31px;line-height:1;font-weight:600}.menu-panel summary::-webkit-details-marker{display:none}.menu-panel summary:after{content:"+";font-family:var(--sans);font-size:24px;color:var(--red)}.menu-panel[open] summary:after{content:"–"}.menu-list{padding:0 30px 28px;display:grid;gap:14px}.menu-item{display:grid;grid-template-columns:1fr auto;gap:18px;border-top:1px solid var(--line);padding-top:15px}.menu-item b{font-size:16px;letter-spacing:.01em}.menu-item span{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);font-weight:900}.menu-item p{grid-column:1/-1;margin:0;color:#5a4e40;line-height:1.4}.menu-callout{margin-top:24px;padding:20px 24px;background:var(--green);color:var(--paper);display:flex;justify-content:space-between;gap:20px;align-items:center}.menu-callout strong{font-family:var(--serif);font-size:27px;font-weight:500}.menu-callout a{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:900;color:var(--gold)}.game-callout{margin-top:14px;padding:20px 24px;background:#fbf7ed;border:1px solid rgba(25,22,18,.68);box-shadow:6px 6px 0 rgba(143,33,31,.10);display:flex;justify-content:space-between;gap:22px;align-items:center}.game-callout strong{font-family:var(--serif);font-size:27px;font-weight:500;color:var(--red)}.game-callout span{display:block;margin-top:4px;color:#5a4e40}.game-callout a{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:900;color:var(--green)}
-    .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.tile{background:var(--paper);padding:34px;min-height:250px}.tile h3{font-family:var(--serif);font-size:38px;font-weight:500;margin:0 0 20px}.tile p{line-height:1.55;color:#4b4135}.tile.dark{background:var(--green);color:var(--paper)}.tile.dark p{color:#d8ccb8}.tile .meta{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:900;color:var(--red)}.tile.dark .meta{color:var(--gold)}
-    .review-section{background:linear-gradient(180deg,#f4efe3,#eadfcd)}.review-card{max-width:1180px;margin:0 auto;border:1px solid rgba(25,22,18,.78);background:#fbf7ed;box-shadow:9px 9px 0 rgba(23,59,45,.12);display:grid;grid-template-columns:.85fr 1.15fr}.review-mark{padding:38px;background:var(--green);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;min-height:330px}.review-mark .eyebrow{color:var(--gold)}.review-mark strong{font-family:var(--serif);font-size:72px;line-height:.82;font-weight:500;letter-spacing:-.06em}.review-mark span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:900;color:#d8ccb8}.review-copy{padding:42px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}.review-copy h2{font-family:var(--serif);font-size:56px;line-height:.94;font-weight:500;letter-spacing:-.04em;margin:0}.review-copy p{max-width:610px;font-size:18px;line-height:1.5;color:#473d31;margin:0}.review-actions{display:flex;gap:12px;flex-wrap:wrap}.review-actions .btn{width:max-content;min-width:220px}.review-note{border-top:1px solid var(--line);padding-top:18px;font-size:13px;line-height:1.45;color:#706554}
-    .visit{display:grid;grid-template-columns:minmax(360px,.85fr) 1.15fr;gap:0;padding:0}.visit .panel{padding:68px;border-right:1px solid var(--line)}.visit h2{font-family:var(--serif);font-size:66px;line-height:.94;margin:0 0 28px;font-weight:500}.info-line{display:grid;grid-template-columns:104px 1fr;gap:20px;padding:16px 0;border-top:1px solid var(--line);font-size:15px}.info-line span{line-height:1.35}.map{background:var(--green2);color:var(--paper);padding:30px;display:flex;align-items:center;justify-content:center}.map-inner{border:1px solid rgba(244,239,227,.24);width:100%;height:450px;background:var(--green2);overflow:hidden}.map-inner iframe{width:100%;height:100%;border:0;filter:saturate(.85) contrast(1.04)}
-    footer{padding:38px 68px;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;gap:32px;align-items:center}.foot-brand{font-family:var(--serif);font-size:32px}.foot-links{display:flex;gap:22px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:900;color:#d8ccb8}
-    @media(max-width:900px){body:before{opacity:.24;background-size:auto,34px 34px,34px 34px}.top{position:sticky}.nav{height:64px;grid-template-columns:1fr auto;padding:0 16px}.nav-left{display:none}.nav-right{gap:0}.nav-right a:not(.reserve){display:none}.brand{text-align:left}.brand b{font-size:24px}.brand small{font-size:8px;letter-spacing:.22em}.reserve{padding:12px 13px;font-size:10px;letter-spacing:.13em}.hero{display:flex;flex-direction:column;min-height:auto}.hero-copy{order:2;border-right:0;padding:30px 20px 24px;min-height:auto}.hero-art{order:1;min-height:335px}.hero-photo img{object-position:29% 55%;filter:saturate(.92) contrast(1.03) brightness(.95)}.photo-tag{right:14px;bottom:14px;font-size:9px;padding:10px 11px}.eyebrow{font-size:10px;letter-spacing:.18em}.hero h1{font-size:43px;line-height:.93;margin:16px 0 13px}.hero p{font-size:20px}.actions{margin-top:22px}.hero-copy .actions .btn:nth-child(3){display:none}.btn{padding:16px 17px;font-size:11px;letter-spacing:.14em}.hours{margin-top:22px}.strip{grid-template-columns:1fr}.strip div{padding:17px 20px;border-right:0;border-bottom:1px solid var(--line)}.strip div:last-child{border-bottom:0}.strip strong{font-size:23px}.room-break{min-height:500px}.room-break img{object-position:54% 50%;filter:saturate(.9) contrast(1.04) brightness(.74)}.room-copy{min-height:500px;width:auto;padding:34px 20px}.room-copy h2{font-size:41px;max-width:330px}.room-copy p{font-size:16px;max-width:330px}.room-note{width:auto;font-size:9px}.section{padding:48px 20px}.section-head{display:block;margin-bottom:24px}.section h2{font-size:40px}.section-head p{font-size:15px;margin-top:12px}.handbill{padding:18px;box-shadow:6px 6px 0 rgba(23,59,45,.12)}.handbill-top,.menu-board-top{display:block}.stamp{display:none}.handbill h3{font-size:40px}.menu-board-top h3{font-size:38px;line-height:.92}.specials,.grid,.review-card,.visit,.menu-panels{grid-template-columns:1fr}.special b{font-size:24px}.menu-board{box-shadow:6px 6px 0 rgba(23,59,45,.12)}.menu-board-top{padding:20px}.menu-board-top p{margin-top:12px}.menu-panel summary{font-size:23px;padding:20px}.menu-list{padding:0 20px 20px;gap:12px}.menu-item{grid-template-columns:1fr;padding-top:13px}.menu-item b{font-size:15px}.menu-item span{margin-top:-8px;font-size:10px}.menu-item p{font-size:14px}.menu-callout{display:block;padding:18px}.menu-callout strong{font-size:23px}.menu-callout a{display:block;margin-top:13px}.game-callout{display:block;padding:18px}.game-callout strong{font-size:23px}.game-callout a{display:block;margin-top:13px}.visit .panel{padding:44px 20px;border-right:0}.visit h2{font-size:44px}.info-line{grid-template-columns:78px 1fr;gap:14px;font-size:15px}.map{padding:16px}.map-inner{height:300px}footer{display:block;padding:32px 20px}.foot-links{flex-wrap:wrap;margin-top:22px;gap:18px}}
+    @font-face {
+      font-family: 'Inter Tight'; font-style: normal; font-weight: 400 800; font-display: swap;
+      src: url(/public/assets/fonts/inter-tight-latin-v2.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+
+    :root {
+      --paper: #f6f1e7;
+      --surface: #fffdf8;
+      --ink: #1b1814;
+      --body: #453d32;
+      --muted: #6c6355;
+      --green: #173b2d;
+      --green-deep: #0e2a1f;
+      --red: #8f211f;
+      --gold: #c79a55;
+      --line: rgba(27, 24, 20, .13);
+      --line-strong: rgba(27, 24, 20, .3);
+      --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --wrap: 1180px;
+      --gutter: 32px;
+      --header-h: 88px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--paper); color: var(--body);
+      font-family: var(--sans); font-size: 17px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--ink); letter-spacing: -.02em; }
+    :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+    [id] { scroll-margin-top: calc(var(--header-h) + 20px); }
+
+    .wrap { width: min(100% - var(--gutter) * 2, var(--wrap)); margin-inline: auto; }
+    .label { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+    .skip { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 4px; }
+    .skip:focus { top: 12px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 50px; padding: 0 24px; border: 1.5px solid transparent; border-radius: 4px;
+      font-size: 15.5px; font-weight: 650; letter-spacing: .01em; white-space: nowrap;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-deep); }
+    .btn-outline { border-color: var(--line-strong); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--ink); background: rgba(27, 24, 20, .04); }
+    .btn-light { background: var(--paper); color: var(--green-deep); }
+    .btn-light:hover { background: #fff; }
+    .btn-outline-light { border-color: rgba(246, 241, 231, .45); color: var(--paper); }
+    .btn-outline-light:hover { border-color: var(--paper); background: rgba(246, 241, 231, .08); }
+    .btn-sm { min-height: 44px; padding: 0 18px; font-size: 14.5px; }
+    .text-link { font-weight: 650; color: var(--green); border-bottom: 1.5px solid rgba(23, 59, 45, .3); padding-bottom: 1px; }
+    .text-link:hover { border-bottom-color: var(--green); }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
+    .header-inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: flex; align-items: center; flex: none; }
+    .brand img { height: 68px; width: auto; }
+    .site-nav { display: flex; gap: 34px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+    .site-nav a { padding: 8px 0; border-bottom: 2px solid transparent; }
+    .site-nav a:hover { border-bottom-color: var(--red); }
+    .header-actions { display: flex; gap: 10px; flex: none; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr); border-bottom: 1px solid var(--line); }
+    .hero-copy {
+      display: flex; flex-direction: column; justify-content: center; gap: 22px;
+      padding: 72px 60px 72px max(var(--gutter), calc((100vw - var(--wrap)) / 2));
+    }
+    .hero h1 { font-size: clamp(2.6rem, 4.8vw, 4.5rem); line-height: 1.02; letter-spacing: -.03em; }
+    .hero h1 span { display: block; }
+    .hero-sub { font-size: 1.2rem; line-height: 1.5; max-width: 30em; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .hero-call { font-size: 15.5px; color: var(--muted); }
+    .hero-media { position: relative; min-height: min(680px, calc(100vh - var(--header-h))); background: var(--green-deep); }
+    .hero-media picture, .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-media img { object-fit: cover; object-position: 8% 54%; }
+
+    /* Today strip */
+    .today { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .today-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; }
+    .today-cell { display: block; padding: 26px 32px; border-left: 1px solid var(--line); }
+    .today-cell:first-child { border-left: 0; padding-left: 0; }
+    .today-cell .label { display: block; margin-bottom: 6px; color: var(--muted); }
+    .today-cell strong { display: block; font-family: var(--serif); font-size: 1.4rem; font-weight: 500; color: var(--ink); line-height: 1.25; }
+    .today-cell .sub { font-size: 15px; color: var(--muted); }
+    a.today-cell:hover strong { color: var(--green); }
+    .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 10px; vertical-align: middle; position: relative; top: -2px; }
+    .is-open .status-dot { background: #2e8b57; box-shadow: 0 0 0 4px rgba(46, 139, 87, .18); }
+
+    /* Sections */
+    .section { padding: 96px 0; }
+    .section-head { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 48px; align-items: end; margin-bottom: 44px; }
+    .section-head h2 { font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.05; margin-top: 12px; }
+
+    /* Room band */
+    .room { position: relative; background: var(--ink); color: var(--paper); overflow: hidden; }
+    .room picture, .room img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .room img { object-fit: cover; object-position: center; }
+    .room::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(14, 13, 10, .82), rgba(14, 13, 10, .35) 55%, rgba(14, 13, 10, .15)); }
+    .room-copy { position: relative; z-index: 2; min-height: 540px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding-block: 72px; }
+    .room-copy .label { color: var(--gold); }
+    .room-copy h2 { color: #fff; font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1.04; }
+    .room-copy p { max-width: 30em; font-size: 1.1rem; color: #ece3d2; }
+
+    /* Highlights */
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+    .card h3 { font-size: 1.65rem; line-height: 1.15; letter-spacing: -.01em; }
+    .card p { flex: 1; }
+    .card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .card-price { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; color: var(--ink); }
+    .card-tag { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+
+    /* Menu */
+    .menu-section { background: var(--surface); border-block: 1px solid var(--line); }
+    .menu-tabs { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 28px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+    .menu-tabs a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px;
+      border: 1.5px solid var(--line-strong); font-size: 15.5px; font-weight: 600; color: var(--ink); white-space: nowrap;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .menu-tabs a:hover { border-color: var(--ink); }
+    .menu-tabs a[aria-selected="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+    .menu-panel + .menu-panel { margin-top: 56px; }
+    .menu-panel h3 { font-size: 1.9rem; margin-bottom: 20px; }
+    .tabs-on .menu-panel { margin-top: 0; }
+    .tabs-on .menu-panel h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .items { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; }
+    .item { padding: 22px 0; border-top: 1px solid var(--line); }
+    .tabs-on .item:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+    .item-head { display: flex; align-items: baseline; gap: 12px; }
+    .item-head h4 { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--ink); line-height: 1.25; letter-spacing: -.005em; }
+    .item-head .dots { flex: 1; min-width: 20px; border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-5px); }
+    .item-head .price { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; color: var(--green); }
+    .item p { margin-top: 6px; font-size: 16px; line-height: 1.55; max-width: 34em; }
+    .item .extra { color: var(--muted); font-size: 15px; }
+    .opts { margin-top: 10px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15.5px; line-height: 1.5; }
+    .opts dt { font-weight: 700; color: var(--ink); }
+    .menu-note { margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 16px; color: var(--muted); }
+    .menu-note strong { color: var(--ink); }
+    .menu-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
+    .callout { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+    .callout strong { display: block; font-family: var(--serif); font-size: 1.25rem; font-weight: 500; color: var(--ink); }
+    .callout span { font-size: 15px; color: var(--muted); }
+    .callout .text-link { flex: none; font-size: 15.5px; }
+
+    /* Reviews band */
+    .reviews { background: var(--green); color: #dfe7df; }
+    .reviews-inner { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; padding-block: 76px; }
+    .reviews .label { color: var(--gold); }
+    .reviews h2 { color: #fff; font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.08; margin: 12px 0 14px; }
+    .reviews p { max-width: 34em; }
+    .reviews-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Visit */
+    .visit-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: stretch; }
+    .visit h2 { font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.05; margin: 12px 0 28px; }
+    .facts { border-top: 1px solid var(--line); }
+    .fact { display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .fact dt { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+    .fact dd { color: var(--ink); }
+    .fact dd a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+    .hours-table { width: 100%; max-width: 320px; border-collapse: collapse; }
+    .hours-table th, .hours-table td { padding: 3px 0; text-align: left; font-weight: 400; }
+    .hours-table td { text-align: right; }
+    .hours-table .closed td, .hours-table .closed th { color: var(--muted); }
+    .hours-table .is-today th, .hours-table .is-today td { font-weight: 700; color: var(--green); }
+    .visit-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .map { min-height: 460px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #e6e0d2; }
+    .map iframe { width: 100%; height: 100%; min-height: 460px; border: 0; display: block; }
+
+    /* Footer */
+    .site-footer { background: var(--ink); color: #cfc6b6; font-size: 15.5px; }
+    .footer-top { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; padding-block: 64px 48px; }
+    .footer-brand { font-family: var(--serif); font-size: 1.9rem; color: #fff; line-height: 1.1; }
+    .footer-sign { margin-top: 10px; color: #a79e8e; }
+    .site-footer h3 { font-family: var(--sans); font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a79e8e; margin-bottom: 12px; }
+    .site-footer li + li { margin-top: 6px; }
+    .site-footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); padding-block: 22px; font-size: 14px; color: #a79e8e; }
+
+    @media (max-width: 1000px) {
+      .site-nav { gap: 24px; }
+      .hero-copy { padding-right: 40px; }
+      .cards { grid-template-columns: 1fr; }
+      .card { padding: 26px; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      :root { --gutter: 20px; --header-h: 70px; }
+      body { font-size: 16.5px; }
+      .site-nav { display: none; }
+      .brand img { height: 54px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-media { order: -1; min-height: 0; aspect-ratio: 3 / 2; }
+      .hero-media img { object-position: 20% 54%; }
+      .hero-copy { padding: 36px var(--gutter) 44px; gap: 18px; }
+      .hero-sub { font-size: 1.1rem; }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .today-grid { grid-template-columns: 1fr; }
+      .today-cell, .today-cell:first-child { padding: 18px 0; border-left: 0; border-top: 1px solid var(--line); }
+      .today-cell:first-child { border-top: 0; }
+      .section { padding: 60px 0; }
+      .section-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 30px; }
+      .room-copy { min-height: 440px; padding-block: 44px; }
+      .room::before { background: linear-gradient(180deg, rgba(14, 13, 10, .2) 30%, rgba(14, 13, 10, .88)); }
+      .menu-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); padding-bottom: 20px; margin-bottom: 26px; scrollbar-width: none; }
+      .menu-tabs::-webkit-scrollbar { display: none; }
+      .items { grid-template-columns: 1fr; }
+      .tabs-on .item:nth-child(2) { border-top: 1px solid var(--line); padding-top: 22px; }
+      .menu-foot { grid-template-columns: 1fr; gap: 14px; margin-top: 40px; }
+      .callout { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; }
+      .reviews-inner { grid-template-columns: 1fr; gap: 28px; padding-block: 56px; }
+      .visit-grid { grid-template-columns: 1fr; gap: 36px; }
+      .fact { grid-template-columns: 92px 1fr; gap: 14px; }
+      .visit-actions .btn { flex: 1 1 100%; }
+      .map, .map iframe { min-height: 320px; }
+      .footer-top { gap: 32px 24px; padding-block: 48px 36px; }
+    }
+    @media (max-width: 480px) {
+      .header-actions .btn { padding: 0 14px; }
+      .footer-top { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .menu-tabs a { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <header class="top">
-    <nav class="nav">
-      <div class="nav-left"><a href="#menu">Menu</a><a href="#specials">Specials</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></div>
-      <a class="brand" href="#"><b>Sal's Tavern</b><small>Hoosick Falls, NY</small></a>
-      <div class="nav-right"><a href="#reviews">Yelp</a><a href="#visit">Visit</a><a href="tel:+15182055097">Call</a><a class="reserve" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">Directions</a></div>
-    </nav>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Sal's Tavern — home">
+        <picture>
+          <source type="image/webp" srcset="/public/assets/optimized/sals-logo-240.webp 1x, /public/assets/optimized/sals-logo-480.webp 2x">
+          <img src="/public/assets/optimized/sals-logo-240.png" width="240" height="142" alt="Sal's Tavern">
+        </picture>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#menu">Menu</a>
+        <a href="#menu-beer-wine">Drinks</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-outline btn-sm" href="tel:+15182055097">Call</a>
+        <a class="btn btn-primary btn-sm" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section class="hero">
+  <main id="main">
+    <section class="hero" id="top">
       <div class="hero-copy">
-        <div>
-          <div class="eyebrow">Hoosick Falls, NY</div>
-          <h1>Cold drinks. Hot food. Good company.</h1>
-          <p>A small-town tavern with a proper menu, a warm bar, and weekly specials.</p>
-          <div class="actions">
-            <a class="btn dark" href="#menu"><span>View Menu</span><span>→</span></a>
-            <a class="btn" href="tel:+15182055097"><span>Call 518-205-5097</span><span>→</span></a>
-            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener"><span>Get Directions</span><span>→</span></a>
-          </div>
+        <p class="label">Hoosick Falls, New York</p>
+        <h1><span>Cold drinks.</span> <span>Hot food.</span> <span>Good company.</span></h1>
+        <p class="hero-sub">A small-town tavern with a proper menu, a warm bar, and weekly specials.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#menu">View the menu</a>
+          <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">Get directions</a>
         </div>
-        <div class="hours">
-          <strong>Open this week</strong>
-          <span>Closed Monday–Wednesday</span>
-          <span>Thu 4–9 · Fri 12–10 · Sat 12–10 · Sun 12–7</span>
-        </div>
+        <p class="hero-call">Or call ahead: <a class="text-link" href="tel:+15182055097">518-205-5097</a></p>
       </div>
-      <div class="hero-art" aria-label="Sal's Tavern brick facade and hanging sign">
-        <figure class="hero-photo">
-          <picture>
-            <source type="image/avif" srcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" sizes="(max-width: 900px) max(100vw, 502px), max(calc(100vw - 460px), 1230px)">
-            <source type="image/webp" srcset="/public/assets/optimized/hero-exterior-800.webp 800w, /public/assets/optimized/hero-exterior-1200.webp 1200w, /public/assets/optimized/hero-exterior-1600.webp 1600w, /public/assets/optimized/hero-exterior-2400.webp 2400w" sizes="(max-width: 900px) max(100vw, 502px), max(calc(100vw - 460px), 1230px)">
-            <img src="/public/assets/optimized/hero-exterior-1600.jpg" width="1600" height="1069" fetchpriority="high" decoding="async" alt="Sal's Tavern brick facade with the round Sal's Tavern hanging sign">
-          </picture>
-          <figcaption class="photo-tag">Historic brick · small-town bar</figcaption>
-        </figure>
+      <figure class="hero-media">
+        <picture>
+          <source type="image/avif" srcset="/public/assets/optimized/hero-exterior-800.avif 800w, /public/assets/optimized/hero-exterior-1200.avif 1200w, /public/assets/optimized/hero-exterior-1600.avif 1600w, /public/assets/optimized/hero-exterior-2400.avif 2400w" sizes="(max-width: 900px) 100vw, max(54vw, 1000px)">
+          <source type="image/webp" srcset="/public/assets/optimized/hero-exterior-800.webp 800w, /public/assets/optimized/hero-exterior-1200.webp 1200w, /public/assets/optimized/hero-exterior-1600.webp 1600w, /public/assets/optimized/hero-exterior-2400.webp 2400w" sizes="(max-width: 900px) 100vw, max(54vw, 1000px)">
+          <img src="/public/assets/optimized/hero-exterior-1600.jpg" width="1600" height="1069" fetchpriority="high" decoding="async" alt="Sal's Tavern brick facade with the round Sal's Tavern hanging sign">
+        </picture>
+      </figure>
+    </section>
+
+    <section class="today" aria-label="Hours and contact">
+      <div class="wrap today-grid">
+        <a class="today-cell" href="#visit" id="today-status">
+          <span class="label">Today at Sal's</span>
+          <strong><span class="status-dot" aria-hidden="true"></span><span id="status-text">Open Thursday–Sunday</span></strong>
+          <span class="sub" id="status-sub">Thu 4–9 · Fri &amp; Sat 12–10 · Sun 12–7</span>
+        </a>
+        <a class="today-cell" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">
+          <span class="label">Find us</span>
+          <strong>24 Classic St</strong>
+          <span class="sub">Hoosick Falls, NY 12090</span>
+        </a>
+        <a class="today-cell" href="tel:+15182055097">
+          <span class="label">Call ahead</span>
+          <strong>518-205-5097</strong>
+          <span class="sub">Tap to call</span>
+        </a>
       </div>
     </section>
 
-    <section class="strip" aria-label="Sal's Tavern quick info">
-      <div><strong>24 Classic St</strong><span>Hoosick Falls, NY</span></div>
-      <div><strong>518-205-5097</strong><span>call ahead</span></div>
-      <div><strong>Thu–Sun</strong><span>closed Monday–Wednesday</span></div>
-    </section>
-
-    <section class="room-break" aria-label="Inside Sal's Tavern bar room">
+    <section class="room" aria-label="Inside Sal's Tavern">
       <picture>
-        <source type="image/avif" srcset="/public/assets/optimized/interior-bar-1100.avif 1100w, /public/assets/optimized/interior-bar-1600.avif 1600w, /public/assets/optimized/interior-bar-2200.avif 2200w" sizes="(max-width: 900px) 1191px, max(100vw, 167vh)">
-        <source type="image/webp" srcset="/public/assets/optimized/interior-bar-1100.webp 1100w, /public/assets/optimized/interior-bar-1600.webp 1600w, /public/assets/optimized/interior-bar-2200.webp 2200w" sizes="(max-width: 900px) 1191px, max(100vw, 167vh)">
+        <source type="image/avif" srcset="/public/assets/optimized/interior-bar-1100.avif 1100w, /public/assets/optimized/interior-bar-1600.avif 1600w, /public/assets/optimized/interior-bar-2200.avif 2200w" sizes="(max-width: 900px) 1050px, max(100vw, 1290px)">
+        <source type="image/webp" srcset="/public/assets/optimized/interior-bar-1100.webp 1100w, /public/assets/optimized/interior-bar-1600.webp 1600w, /public/assets/optimized/interior-bar-2200.webp 2200w" sizes="(max-width: 900px) 1050px, max(100vw, 1290px)">
         <img src="/public/assets/optimized/interior-bar-1600.jpg" width="1600" height="672" loading="lazy" decoding="async" alt="Warm interior bar at Sal's Tavern with stools, bottles, chalkboard specials, and pendant lights">
       </picture>
-      <div class="room-copy">
-        <div class="eyebrow">Inside Sal's</div>
+      <div class="wrap room-copy">
+        <p class="label">Inside Sal's</p>
         <h2>A real tavern room.</h2>
         <p>Dark wood, a full backbar, chalkboard specials, and a seat that feels familiar.</p>
-        <div class="room-note">Bar · kitchen · weekly specials</div>
       </div>
     </section>
 
-    <section id="specials" class="section">
-      <div class="section-head">
-        <h2>Menu highlights.</h2>
-        <p>Current kitchen favorites from the updated Sal's menu — from French onion soup to smash burgers and house cocktails.</p>
-      </div>
-      <div class="handbill">
-        <div class="handbill-top"><h3>New Menu<br>Same Sal's</h3><div class="stamp">Current<br>Menu</div></div>
-        <div class="specials">
-          <div class="special"><b>Sal’s Famous Smash Burger</b><p>American cheese, caramelized onions, and house made sauce.</p><div class="price">$16 · HOUSE FAVORITE</div></div>
-          <div class="special"><b>French Onion Soup</b><p>Classic recipe with Swiss, Gruyere, and Willhy Farms bread.</p><div class="price">$12 · TAVERN STARTER</div></div>
-          <div class="special"><b>Chicago Style Italian Pork</b><p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera, and provolone on a sub roll.</p><div class="price">$20 · NEW ON THE MENU</div></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="menu" class="section">
-      <div class="section-head">
-        <h2>Food & drinks.</h2>
-        <p>The updated Sal's Tavern menu: appetizers, salads, burgers, mains, beer, wine, and house cocktails.</p>
-      </div>
-      <div class="menu-board">
-        <div class="menu-board-top">
-          <h3>Full Menu<br>Featuring</h3>
-          <p>Tap a section to browse. Seasonal varieties and specials may change — check Facebook or ask inside.</p>
-        </div>
-        <div class="menu-panels">
-          <details class="menu-panel" open>
-            <summary>Appetizers</summary>
-            <div class="menu-list">
-              <div class="menu-item"><b>French Onion Soup</b><span>$12</span><p>Classic recipe with Swiss, Gruyere cheese &amp; Willhy Farms bread.</p></div>
-              <div class="menu-item"><b>Totachos</b><span>$13</span><p>Tater tot nachos topped with house made pico de gallo, cheese sauce, sour cream crema &amp; cilantro. Add chili for $3.</p></div>
-              <div class="menu-item"><b>Pan Fried Dumplings</b><span>$8</span><p>Pan seared pork &amp; vegetable dumplings served with sweet soy chili sauce.</p></div>
-              <div class="menu-item"><b>Sal’s Famous Chili</b><span>$10</span></div>
-            </div>
-          </details>
-          <details class="menu-panel" open>
-            <summary>Salads</summary>
-            <div class="menu-list">
-              <div class="menu-item"><b>Caesar Salad</b><span>$11</span><p>Romaine lettuce, parmesan cheese, house made croutons &amp; Caesar dressing.</p></div>
-              <div class="menu-item"><b>Seasonal Salad</b><span>$18</span><p>Roasted delicata squash, roasted apples, sundried cranberries, pickled red onions, crumbled blue cheese &amp; house made croutons served over mixed greens. Choice of house made dressing: ranch, blue cheese, or maple vinaigrette.</p></div>
-            </div>
-          </details>
-          <details class="menu-panel">
-            <summary>Burgers</summary>
-            <div class="menu-list">
-              <div class="menu-item"><b>Sal’s Famous Smash Burger</b><span>$16</span><p>American cheese, caramelized onions &amp; house made sauce. Add bacon jam for $2.</p></div>
-              <div class="menu-item"><b>Jack Daniels Smash Burger</b><span>$18</span><p>Sauteed onions &amp; peppers, bacon jam, house made Jack sauce.</p></div>
-              <div class="menu-item"><b>Jalapeno Smash Burger</b><span>$18</span><p>Jalapenos, crispy onion straws, spicy mayo, American cheese.</p></div>
-              <div class="menu-item"><b>Sal’s Mushroom Smash Burger</b><span>$18</span><p>House made mushroom patti, pan fried with butter, served with house made sauce, sauteed onions, American cheese. Vegetarian “burger.”</p></div>
-              <div class="menu-item"><b>Build Your Own Smash Burger</b><span>$16</span><p>2 Sal’s Famous smash patties.<br>Choice of cheese: American, Swiss, cheddar, or provolone.<br>Add lettuce, tomato, onion, sauteed onions, crispy onions, sauteed mushrooms.<br>Add bacon jam $2 · Add bacon $2 · Add extra patty $4.<br>Choice of sauce: Sal’s burger sauce, garlic mayo, Jack sauce, or spicy mayo.</p></div>
-            </div>
-          </details>
-          <details class="menu-panel">
-            <summary>Mains</summary>
-            <div class="menu-list">
-              <div class="menu-item"><b>Chicken Pot Pie</b><span>$15</span><p>House made individual pot pies, traditional filling with toasted crumble topping.</p></div>
-              <div class="menu-item"><b>Pan Seared Chicken Wrap</b><span>$20</span><p>Marinated chicken breast, whiskey brown sugar bacon, cheddar cheese, roasted garlic mayo &amp; Jack sauce served in a fine herb wrap.</p></div>
-              <div class="menu-item"><b>Fettuccine Alfredo</b><span>$18</span><p>Fresh fettuccine pasta tossed in a Parmesan garlic cream sauce with a dollop of poached tomato compote and Italian parsley. Add chicken for $5 or Italian sausage for $5.</p></div>
-              <div class="menu-item"><b>Chicago Style Italian Pork</b><span>$20</span><p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera &amp; provolone cheese served on a sub roll. Dipped, half-dipped, or dry with a side of au jus.</p></div>
-              <div class="menu-item"><b>Tavern Dog</b><span>$10</span><p>Two Sabrette hot dogs with house made relish. Add house made cheese sauce for $2 or house made meat sauce for $3.</p></div>
-              <div class="menu-item"><b>Rotating Dessert Specials</b><span>Ask inside</span><p>Rotating dessert specials by Willhy Farms.</p></div>
-            </div>
-          </details>
-          <details class="menu-panel">
-            <summary>Beer &amp; Wine</summary>
-            <div class="menu-list">
-              <div class="menu-item"><b>Draft Beer</b><span>On tap</span><p>Fiddlehead · Miller Lite.</p></div>
-              <div class="menu-item"><b>Bottled / Canned Beer</b><span>Beer list</span><p>Budweiser · Bud Light · Miller Lite · Michelob Ultra · Coors Light · Heineken · Modelo · Corona Extra · Yuengling · Montucky · Guinness.</p></div>
-              <div class="menu-item"><b>N/A Beer</b><span>Non-alcoholic</span><p>Athletic Run Wild IPA · Athletic Golden · Guinness N/A.</p></div>
-              <div class="menu-item"><b>Ciders &amp; Seltzers</b><span>Cold cans</span><p>Surfside Iced Tea/Vodka · Surfside Iced Tea Lemonade · Nine Pin · White Claw.</p></div>
-              <div class="menu-item"><b>Red Wines</b><span>Wine</span><p>A&amp;J Cabernet · A&amp;J Pinot Noir · Josh Cabernet · Josh Pinot Noir.</p></div>
-              <div class="menu-item"><b>White Wines</b><span>Wine</span><p>Josh Chardonnay · Josh Pinot Grigio · Josh Sauv Blanc · Chateau Ste Michelle Sweet Riesling · Seven Daughters Moscato.</p></div>
-              <div class="menu-item"><b>Blush Wines</b><span>Wine</span><p>Josh Rose.</p></div>
-              <div class="menu-item"><b>Seasonal</b><span>Ask inside</span><p>Check the specials menu for seasonal varieties of beer, wine, seltzer, and seasonal cocktails.</p></div>
-            </div>
-          </details>
-          <details class="menu-panel">
-            <summary>House Cocktails</summary>
-            <div class="menu-list">
-              <div class="menu-item"><b>Sal’s Tavern Old Fashion</b><span>House</span><p>Uncle Nearest 1884, maple syrup, bitters, orange extract.</p></div>
-              <div class="menu-item"><b>The Cobblestone Buck</b><span>Spiced rum</span><p>Spiced rum, lime juice, Fever Tree ginger beer.</p></div>
-              <div class="menu-item"><b>The Iron Nail</b><span>Rye</span><p>Village Rye, ginger liquor, honey water, lemon juice, topped with Dewars and candied ginger.</p></div>
-              <div class="menu-item"><b>Sal’s Margarita</b><span>Tequila</span><p>Tequila, Grand Marnier, agave syrup, lime juice.</p></div>
-              <div class="menu-item"><b>Spicy Margarita</b><span>Jalapeno</span><p>Jalapeno infused tequila, Grand Marnier, lime juice, agave syrup with Tajin rimmed glass.</p></div>
-              <div class="menu-item"><b>Ginja Ninja</b><span>818 Reposado</span><p>818 Reposado, ginger liquor, lime juice, cranberry juice and splash of lemonade.</p></div>
-              <div class="menu-item"><b>Green Tea Gimlet</b><span>Gin</span><p>Gin, green tea syrup, lime juice, orange bitters.</p></div>
-              <div class="menu-item"><b>Gold Rush</b><span>Bourbon</span><p>Village Bonfire, lemon juice, honey syrup.</p></div>
-            </div>
-          </details>
-        </div>
-      </div>
-      <div class="menu-callout">
-        <strong>Seasonal specials change.</strong>
-        <a href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Check Facebook →</a>
-      </div>
-      <div class="game-callout">
-        <div><strong>Waiting on a table?</strong><span>Play Sal's Tavern Run — jump stools, dodge barrels, collect beers.</span></div>
-        <a href="/game.html">Play game →</a>
-      </div>
-    </section>
-
-    <section id="reviews" class="section review-section">
-      <div class="review-card">
-        <div class="review-mark">
-          <div class="eyebrow">Local word of mouth</div>
-          <strong>Yelp</strong>
-          <span>Sal's Tavern · Hoosick Falls</span>
-        </div>
-        <div class="review-copy">
+    <section class="section" id="specials">
+      <div class="wrap">
+        <div class="section-head">
           <div>
-            <h2>Check the latest reviews before you stop in.</h2>
-            <p>See current guest photos, ratings, and recent comments on Sal's live Yelp profile — a simple way to hear what people are saying before you stop in.</p>
+            <p class="label">From the kitchen</p>
+            <h2>Menu highlights.</h2>
           </div>
-          <div class="review-actions">
-            <a class="btn dark" href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener"><span>Read Yelp Reviews</span><span>→</span></a>
-            <a class="btn" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener"><span>Facebook Specials</span><span>→</span></a>
-          </div>
-          <div class="review-note">For the latest reviews and photos, Yelp opens in a new tab.</div>
+          <p>A few favorites from the current menu, from French onion soup to smash burgers.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Sal’s Famous Smash Burger</h3>
+            <p>American cheese, caramelized onions, and house made sauce.</p>
+            <div class="card-foot"><span class="card-price">$16</span><span class="card-tag">House favorite</span></div>
+          </article>
+          <article class="card">
+            <h3>French Onion Soup</h3>
+            <p>Classic recipe with Swiss, Gruyere, and Willhy Farms bread.</p>
+            <div class="card-foot"><span class="card-price">$12</span><span class="card-tag">Tavern starter</span></div>
+          </article>
+          <article class="card">
+            <h3>Chicago Style Italian Pork</h3>
+            <p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera, and provolone on a sub roll.</p>
+            <div class="card-foot"><span class="card-price">$20</span><span class="card-tag">New on the menu</span></div>
+          </article>
         </div>
       </div>
     </section>
 
-    <section id="visit" class="visit">
-      <div class="panel">
-        <h2>Visit Sal's.</h2>
-        <div class="info-line"><strong>Address</strong><span>24 Classic St<br>Hoosick Falls, NY 12090</span></div>
-        <div class="info-line"><strong>Phone</strong><span><a href="tel:+15182055097">518-205-5097</a></span></div>
-        <div class="info-line"><strong>Email</strong><span><a href="mailto:wintersolsticehg@gmail.com">wintersolsticehg@gmail.com</a></span></div>
-        <div class="info-line"><strong>Hours</strong><span>Closed Monday–Wednesday<br>Thursday 4pm–9pm<br>Friday 12pm–10pm<br>Saturday 12pm–10pm<br>Sunday 12pm–7pm</span></div>
-        <div class="actions"><a class="btn dark" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener"><span>Open in Maps</span><span>→</span></a><a class="btn" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener"><span>Facebook Specials</span><span>→</span></a><a class="btn" href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener"><span>Yelp Reviews</span><span>→</span></a></div>
+    <section class="section menu-section" id="menu">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="label">The menu</p>
+            <h2>Food &amp; drinks.</h2>
+          </div>
+          <p>Appetizers, salads, burgers, mains, beer, wine, and house cocktails. Seasonal items and specials may change.</p>
+        </div>
+
+        <nav class="menu-tabs" id="menu-tabs" aria-label="Menu sections">
+          <a href="#menu-appetizers">Appetizers</a>
+          <a href="#menu-salads">Salads</a>
+          <a href="#menu-burgers">Burgers</a>
+          <a href="#menu-mains">Mains</a>
+          <a href="#menu-beer-wine">Beer &amp; Wine</a>
+          <a href="#menu-cocktails">Cocktails</a>
+        </nav>
+
+        <div class="menu-panel" id="menu-appetizers">
+          <h3>Appetizers</h3>
+          <ul class="items">
+            <li class="item">
+              <div class="item-head"><h4>French Onion Soup</h4><span class="dots"></span><span class="price">$12</span></div>
+              <p>Classic recipe with Swiss, Gruyere cheese &amp; Willhy Farms bread.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Totachos</h4><span class="dots"></span><span class="price">$13</span></div>
+              <p>Tater tot nachos topped with house made pico de gallo, cheese sauce, sour cream crema &amp; cilantro.</p>
+              <p class="extra">Add chili $3</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Pan Fried Dumplings</h4><span class="dots"></span><span class="price">$8</span></div>
+              <p>Pan seared pork &amp; vegetable dumplings served with sweet soy chili sauce.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Sal’s Famous Chili</h4><span class="dots"></span><span class="price">$10</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="menu-panel" id="menu-salads">
+          <h3>Salads</h3>
+          <ul class="items">
+            <li class="item">
+              <div class="item-head"><h4>Caesar Salad</h4><span class="dots"></span><span class="price">$11</span></div>
+              <p>Romaine lettuce, parmesan cheese, house made croutons &amp; Caesar dressing.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Seasonal Salad</h4><span class="dots"></span><span class="price">$18</span></div>
+              <p>Roasted delicata squash, roasted apples, sundried cranberries, pickled red onions, crumbled blue cheese &amp; house made croutons served over mixed greens.</p>
+              <p class="extra">Choice of house made dressing: ranch, blue cheese, or maple vinaigrette</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="menu-panel" id="menu-burgers">
+          <h3>Burgers</h3>
+          <ul class="items">
+            <li class="item">
+              <div class="item-head"><h4>Sal’s Famous Smash Burger</h4><span class="dots"></span><span class="price">$16</span></div>
+              <p>American cheese, caramelized onions &amp; house made sauce.</p>
+              <p class="extra">Add bacon jam $2</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Jack Daniels Smash Burger</h4><span class="dots"></span><span class="price">$18</span></div>
+              <p>Sauteed onions &amp; peppers, bacon jam, house made Jack sauce.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Jalapeno Smash Burger</h4><span class="dots"></span><span class="price">$18</span></div>
+              <p>Jalapenos, crispy onion straws, spicy mayo, American cheese.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Sal’s Mushroom Smash Burger</h4><span class="dots"></span><span class="price">$18</span></div>
+              <p>House made mushroom patti, pan fried with butter, served with house made sauce, sauteed onions, American cheese.</p>
+              <p class="extra">Vegetarian “burger”</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Build Your Own Smash Burger</h4><span class="dots"></span><span class="price">$16</span></div>
+              <p>2 Sal’s Famous smash patties.</p>
+              <dl class="opts">
+                <dt>Cheese</dt><dd>American, Swiss, cheddar, or provolone</dd>
+                <dt>Add</dt><dd>Lettuce, tomato, onion, sauteed onions, crispy onions, sauteed mushrooms</dd>
+                <dt>Extras</dt><dd>Bacon jam $2 · Bacon $2 · Extra patty $4</dd>
+                <dt>Sauce</dt><dd>Sal’s burger sauce, garlic mayo, Jack sauce, or spicy mayo</dd>
+              </dl>
+            </li>
+          </ul>
+        </div>
+
+        <div class="menu-panel" id="menu-mains">
+          <h3>Mains</h3>
+          <ul class="items">
+            <li class="item">
+              <div class="item-head"><h4>Chicken Pot Pie</h4><span class="dots"></span><span class="price">$15</span></div>
+              <p>House made individual pot pies, traditional filling with toasted crumble topping.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Pan Seared Chicken Wrap</h4><span class="dots"></span><span class="price">$20</span></div>
+              <p>Marinated chicken breast, whiskey brown sugar bacon, cheddar cheese, roasted garlic mayo &amp; Jack sauce served in a fine herb wrap.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Fettuccine Alfredo</h4><span class="dots"></span><span class="price">$18</span></div>
+              <p>Fresh fettuccine pasta tossed in a Parmesan garlic cream sauce with a dollop of poached tomato compote and Italian parsley.</p>
+              <p class="extra">Add chicken $5 · Add Italian sausage $5</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Chicago Style Italian Pork</h4><span class="dots"></span><span class="price">$20</span></div>
+              <p>Slow roasted pork shoulder with fresh herbs, Chicago style giardiniera &amp; provolone cheese served on a sub roll.</p>
+              <p class="extra">Dipped, half-dipped, or dry with a side of au jus</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Tavern Dog</h4><span class="dots"></span><span class="price">$10</span></div>
+              <p>Two Sabrette hot dogs with house made relish.</p>
+              <p class="extra">Add house made cheese sauce $2 · Add house made meat sauce $3</p>
+            </li>
+          </ul>
+          <p class="menu-note"><strong>Desserts.</strong> Rotating dessert specials by Willhy Farms — ask inside.</p>
+        </div>
+
+        <div class="menu-panel" id="menu-beer-wine">
+          <h3>Beer &amp; Wine</h3>
+          <ul class="items">
+            <li class="item">
+              <div class="item-head"><h4>Draft Beer</h4></div>
+              <p>Fiddlehead · Miller Lite</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Bottled &amp; Canned Beer</h4></div>
+              <p>Budweiser · Bud Light · Miller Lite · Michelob Ultra · Coors Light · Heineken · Modelo · Corona Extra · Yuengling · Montucky · Guinness</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>N/A Beer</h4></div>
+              <p>Athletic Run Wild IPA · Athletic Golden · Guinness N/A</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Ciders &amp; Seltzers</h4></div>
+              <p>Surfside Iced Tea/Vodka · Surfside Iced Tea Lemonade · Nine Pin · White Claw</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Red Wines</h4></div>
+              <p>A&amp;J Cabernet · A&amp;J Pinot Noir · Josh Cabernet · Josh Pinot Noir</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>White Wines</h4></div>
+              <p>Josh Chardonnay · Josh Pinot Grigio · Josh Sauv Blanc · Chateau Ste Michelle Sweet Riesling · Seven Daughters Moscato</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Blush Wines</h4></div>
+              <p>Josh Rose</p>
+            </li>
+          </ul>
+          <p class="menu-note"><strong>Seasonal.</strong> Check the specials menu for seasonal varieties of beer, wine, seltzer, and seasonal cocktails.</p>
+        </div>
+
+        <div class="menu-panel" id="menu-cocktails">
+          <h3>House Cocktails</h3>
+          <ul class="items">
+            <li class="item">
+              <div class="item-head"><h4>Sal’s Tavern Old Fashion</h4></div>
+              <p>Uncle Nearest 1884, maple syrup, bitters, orange extract.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>The Cobblestone Buck</h4></div>
+              <p>Spiced rum, lime juice, Fever Tree ginger beer.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>The Iron Nail</h4></div>
+              <p>Village Rye, ginger liquor, honey water, lemon juice, topped with Dewars and candied ginger.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Sal’s Margarita</h4></div>
+              <p>Tequila, Grand Marnier, agave syrup, lime juice.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Spicy Margarita</h4></div>
+              <p>Jalapeno infused tequila, Grand Marnier, lime juice, agave syrup with Tajin rimmed glass.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Ginja Ninja</h4></div>
+              <p>818 Reposado, ginger liquor, lime juice, cranberry juice and splash of lemonade.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Green Tea Gimlet</h4></div>
+              <p>Gin, green tea syrup, lime juice, orange bitters.</p>
+            </li>
+            <li class="item">
+              <div class="item-head"><h4>Gold Rush</h4></div>
+              <p>Village Bonfire, lemon juice, honey syrup.</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="menu-foot">
+          <div class="callout">
+            <div><strong>Seasonal specials change.</strong><span>This week's specials are posted on Facebook.</span></div>
+            <a class="text-link" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Check Facebook</a>
+          </div>
+          <div class="callout">
+            <div><strong>Waiting on a table?</strong><span>Play Sal's Tavern Run — jump stools, dodge barrels, collect beers.</span></div>
+            <a class="text-link" href="/game.html">Play the game</a>
+          </div>
+        </div>
       </div>
-      <div class="map"><div class="map-inner"><iframe title="Google Map to Sal's Tavern" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?&q=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090&z=15&output=embed"></iframe></div></div>
+    </section>
+
+    <section class="reviews" id="reviews">
+      <div class="wrap reviews-inner">
+        <div>
+          <p class="label">Local word of mouth</p>
+          <h2>Check the latest reviews before you stop in.</h2>
+          <p>See current guest photos, ratings, and recent comments on Sal's live Yelp profile. Links open in a new tab.</p>
+        </div>
+        <div class="reviews-actions">
+          <a class="btn btn-light" href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener">Read Yelp reviews</a>
+          <a class="btn btn-outline-light" href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Facebook specials</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section visit" id="visit">
+      <div class="wrap visit-grid">
+        <div>
+          <p class="label">Find us</p>
+          <h2>Visit Sal's.</h2>
+          <dl class="facts">
+            <div class="fact"><dt>Address</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">24 Classic St<br>Hoosick Falls, NY 12090</a></dd></div>
+            <div class="fact"><dt>Phone</dt><dd><a href="tel:+15182055097">518-205-5097</a></dd></div>
+            <div class="fact"><dt>Email</dt><dd><a href="mailto:wintersolsticehg@gmail.com">wintersolsticehg@gmail.com</a></dd></div>
+            <div class="fact"><dt>Hours</dt><dd>
+              <table class="hours-table">
+                <tbody>
+                  <tr data-day="1" class="closed"><th scope="row">Monday</th><td>Closed</td></tr>
+                  <tr data-day="2" class="closed"><th scope="row">Tuesday</th><td>Closed</td></tr>
+                  <tr data-day="3" class="closed"><th scope="row">Wednesday</th><td>Closed</td></tr>
+                  <tr data-day="4"><th scope="row">Thursday</th><td>4pm–9pm</td></tr>
+                  <tr data-day="5"><th scope="row">Friday</th><td>12pm–10pm</td></tr>
+                  <tr data-day="6"><th scope="row">Saturday</th><td>12pm–10pm</td></tr>
+                  <tr data-day="0"><th scope="row">Sunday</th><td>12pm–7pm</td></tr>
+                </tbody>
+              </table>
+            </dd></div>
+          </dl>
+          <div class="visit-actions">
+            <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">Open in Maps</a>
+            <a class="btn btn-outline" href="tel:+15182055097">Call 518-205-5097</a>
+          </div>
+        </div>
+        <div class="map">
+          <iframe title="Google Map to Sal's Tavern" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?&q=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090&z=15&output=embed"></iframe>
+        </div>
+      </div>
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="wrap footer-top">
+      <div>
+        <div class="footer-brand">Sal's Tavern</div>
+        <p class="footer-sign">Come hungry. Stay awhile.</p>
+      </div>
+      <div>
+        <h3>Visit</h3>
+        <ul>
+          <li>24 Classic St</li>
+          <li>Hoosick Falls, NY 12090</li>
+          <li><a href="tel:+15182055097">518-205-5097</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Hours</h3>
+        <ul>
+          <li>Thursday 4pm–9pm</li>
+          <li>Friday &amp; Saturday 12pm–10pm</li>
+          <li>Sunday 12pm–7pm</li>
+          <li>Closed Monday–Wednesday</li>
+        </ul>
+      </div>
+      <div>
+        <h3>More</h3>
+        <ul>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener">Yelp</a></li>
+          <li><a href="/game.html">Sal's Tavern Run</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">© Sal's Tavern · Hoosick Falls, NY</div>
+  </footer>
+
   <script>
-    // Open the first menu section on phones, the first two on wider screens.
-    // Re-run only when the breakpoint flips: phone browsers fire `resize` every time
-    // the address bar hides while scrolling, which used to snap open sections shut.
-    const phoneLayout = window.matchMedia('(max-width: 900px)');
-    let tunedForPhone = null;
-    const tuneMenuForScreen = () => {
-      if (phoneLayout.matches === tunedForPhone) return;
-      tunedForPhone = phoneLayout.matches;
-      const openCount = tunedForPhone ? 1 : 2;
-      document.querySelectorAll('.menu-panel').forEach((panel, index) => { panel.open = index < openCount; });
-    };
-    tuneMenuForScreen();
-    if (phoneLayout.addEventListener) phoneLayout.addEventListener('change', tuneMenuForScreen);
-    else phoneLayout.addListener(tuneMenuForScreen);
+    // --- Menu tabs. Without JavaScript every section simply shows, one after another.
+    (function () {
+      const nav = document.getElementById('menu-tabs');
+      if (!nav) return;
+      const tabs = [...nav.querySelectorAll('a')];
+      const panelFor = tab => document.getElementById(tab.getAttribute('href').slice(1));
+
+      nav.setAttribute('role', 'tablist');
+      tabs.forEach(tab => {
+        const panel = panelFor(tab);
+        tab.setAttribute('role', 'tab');
+        tab.id = 'tab-' + panel.id;
+        tab.setAttribute('aria-controls', panel.id);
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+      });
+      document.documentElement.classList.add('tabs-on');
+
+      const select = (tab, focus) => {
+        tabs.forEach(t => {
+          const on = t === tab;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          panelFor(t).hidden = !on;
+        });
+        if (focus) tab.focus();
+        // On phones the tab row scrolls sideways; keep the chosen tab in view.
+        if (nav.scrollWidth > nav.clientWidth) {
+          nav.scrollLeft += tab.getBoundingClientRect().left - nav.getBoundingClientRect().left - 20;
+        }
+      };
+      const tabForHash = hash => tabs.find(t => t.getAttribute('href') === hash);
+      const openMenuAt = tab => { select(tab); document.getElementById('menu').scrollIntoView(); };
+
+      nav.addEventListener('click', event => {
+        const tab = event.target.closest('a');
+        if (!tab) return;
+        event.preventDefault();
+        select(tab);
+      });
+      nav.addEventListener('keydown', event => {
+        const i = tabs.indexOf(document.activeElement);
+        if (i < 0) return;
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(tabs[(next + tabs.length) % tabs.length], true);
+      });
+
+      // Links elsewhere on the page that point at a menu section (e.g. "Drinks") open that tab.
+      document.addEventListener('click', event => {
+        const link = event.target.closest('a[href^="#menu-"]');
+        if (!link || nav.contains(link)) return;
+        const tab = tabForHash(link.getAttribute('href'));
+        if (!tab) return;
+        event.preventDefault();
+        openMenuAt(tab);
+      });
+
+      select(tabs[0]);
+      const fromHash = tabForHash(location.hash);
+      if (fromHash) openMenuAt(fromHash);
+    })();
+
+    // --- "Today at Sal's": open/closed status from the posted hours, in Hoosick Falls time.
+    (function () {
+      const HOURS = { 4: [16, 21], 5: [12, 22], 6: [12, 22], 0: [12, 19] }; // day (0 = Sunday): [open, close]
+      const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const fmt = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+        const get = type => parts.find(p => p.type === type).value;
+        const day = DAYS.indexOf(get('weekday'));
+        const now = Number(get('hour')) % 24 + Number(get('minute')) / 60;
+        if (day < 0 || Number.isNaN(now)) return;
+
+        const today = HOURS[day];
+        let text, open = false;
+        if (today && now >= today[0] && now < today[1]) {
+          open = true;
+          text = 'Open now · until ' + fmt(today[1]);
+        } else if (today && now < today[0]) {
+          text = 'Opens today at ' + fmt(today[0]);
+        } else {
+          let offset = 1;
+          while (!HOURS[(day + offset) % 7]) offset++;
+          const nextDay = (day + offset) % 7;
+          text = 'Closed now · opens ' + (offset === 1 ? 'tomorrow' : DAYS[nextDay]) + ' at ' + fmt(HOURS[nextDay][0]);
+        }
+        document.getElementById('status-text').textContent = text;
+        document.getElementById('status-sub').textContent = today ? 'Today: ' + fmt(today[0]) + '–' + fmt(today[1]) : 'Open Thursday–Sunday';
+        document.getElementById('today-status').classList.toggle('is-open', open);
+        const row = document.querySelector('.hours-table tr[data-day="' + day + '"]');
+        if (row) row.classList.add('is-today');
+      } catch (error) { /* keep the static hours text */ }
+    })();
   </script>
-  <footer><div class="foot-brand">Sal's Tavern</div><div class="foot-links"><a href="#menu">Menu</a><a href="#reviews">Reviews</a><a href="/game.html">Game</a><a href="tel:+15182055097">Call</a><a href="https://www.google.com/maps/search/?api=1&query=24%20Classic%20St%2C%20Hoosick%20Falls%2C%20NY%2012090" target="_blank" rel="noopener">Directions</a><a href="https://www.facebook.com/people/Sals-Tavern/61581542078285/" target="_blank" rel="noopener">Facebook</a><a href="https://www.yelp.com/biz/sals-tavern-hoosick-falls" target="_blank" rel="noopener">Yelp</a></div></footer>
 </body>
 </html>
