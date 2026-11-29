@@ -72,8 +72,8 @@ function validate(payload) {
   const sessionId = String(payload.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
 
   if (name.length < 2) return { error: 'Name must be at least 2 characters.' };
-  if (!Number.isInteger(score) || score <= 0 || score > 250000) return { error: 'Invalid score.' };
-  if (!Number.isInteger(beers) || beers < 0 || beers > 400) return { error: 'Invalid beer count.' };
+  if (!Number.isInteger(score) || score <= 0 || score > 600000) return { error: 'Invalid score.' };
+  if (!Number.isInteger(beers) || beers < 0 || beers > 4000) return { error: 'Invalid beer count.' };
   if (!Number.isInteger(durationMs) || durationMs < 3000 || durationMs > 20 * 60 * 1000) return { error: 'Run length failed verification.' };
   if (!sessionId || sessionId.length < 8) return { error: 'Invalid game session.' };
 
@@ -83,11 +83,11 @@ function validate(payload) {
   const actionRate = (jumps + slides) / seconds;
 
   if (scorePerSecond > 1400) return { error: 'Score failed verification.' };
-  if (beersPerSecond > 2.2) return { error: 'Beer count failed verification.' };
+  if (beersPerSecond > 5) return { error: 'Beer count failed verification.' };
   if (actionRate > 12) return { error: 'Input rate failed verification.' };
   if (obstaclesCleared > seconds * 4 + 12) return { error: 'Obstacle count failed verification.' };
   if (nearMisses > seconds * 3 + 10) return { error: 'Near-miss count failed verification.' };
-  if (maxCombo > beers + nearMisses + 8) return { error: 'Combo failed verification.' };
+  if (maxCombo > beers + nearMisses + obstaclesCleared + 8) return { error: 'Combo failed verification.' };
 
   return { name, phone, score, beers, durationMs, jumps, slides, obstaclesCleared, nearMisses, maxCombo, sessionId };
 }

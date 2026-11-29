@@ -22,15 +22,19 @@ https://sals-tavern.vercel.app/game.html
 
 ## Current game status
 
-The current game is a working mobile-first canvas runner with:
+The current game is a mobile-first canvas runner, all in `game.html`:
 
-- Tap-to-jump controls.
-- Beer collectibles.
-- Tavern-themed obstacles.
-- Local best score.
-- Leaderboard and score submission UI.
-- Vercel API hooks for a future global leaderboard.
+- Tap to jump (hold for a higher jump), tap again in the air for a double jump, swipe down to slide.
+- Hand-shaped obstacle and beer patterns that get harder with distance; speed is capped so there is always time to react on a phone.
+- Four scenes that rotate as you run: Classic Street, Tavern Room, Kitchen Rush, Last Call.
+- Combo meter, multipliers, close-call bonuses, power-ups, and three per-run missions.
+- Pause button, auto-pause when the tab is hidden, optional sound.
+- Local best score, plus leaderboard and score submission through the Vercel API routes (needs the KV env vars).
 - PWA manifest and service worker.
+
+All art is drawn in code on the canvas; the old sprite sheet in `public/assets/` is no longer used.
+`game.html?debug` exposes `window.__salsCtl` for automated play-testing.
+The previous version is kept at `backups/game-before-arcade-upgrade.html`.
 
 ## Next upgrade direction
 
