@@ -47,6 +47,16 @@ The previous version is kept at `backups/game-before-arcade-upgrade.html`.
 - **Leaderboard:** same API as the runner with `game=pour`, stored under separate `sals-pour:*` keys.
 - **Testing:** add `?debug` for `window.__pour` hooks, `?debug&grid` to draw the bar's perspective grid.
 
+## Around Town (3D free-roam, first slice, in review)
+
+`town.html` is a third-person walk around one block of an invented, Hoosick Falls-style village. It is not a map of the real streets.
+
+- **World:** Classic St and Main St crossing at Sal's corner, storefront rows, houses, a park with a gazebo, the river and a bridge. Built in code with three.js (`public/assets/vendor/three-0.170.module.min.js`, MIT). Storefronts are flat photo textures (`public/assets/optimized/town-f*-v1.webp`); Sal's sign uses the real logo and the back bar inside uses a crop of the real interior photo.
+- **Play:** virtual joystick plus drag-to-look on phones, WASD plus mouse on desktop. One gold action button talks, opens doors, picks things up and drives.
+- **Content:** eight townspeople outside, Sal and two regulars inside, three errands (Rosie's to-go order, Lou's cap, Tina's dog), ten gold coasters, and Hank's pickup to drive. Sal's is the only building you can enter; "Work the taps" opens `pour.html`.
+- **Progress** is saved in `localStorage` under `salsTownV1`.
+- **Testing:** `?debug` exposes `window.__town` (teleport, camera, state).
+
 ## Next upgrade direction
 
 The next version should become a full-screen iOS-style tavern runner:

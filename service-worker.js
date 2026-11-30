@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sals-run-v5';
+const CACHE_NAME = 'sals-run-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  if (url.pathname === '/game.html' || url.pathname === '/pour.html' || url.pathname === '/' || url.pathname === '/index.html') {
+  if (url.pathname === '/game.html' || url.pathname === '/pour.html' || url.pathname === '/town.html' || url.pathname === '/' || url.pathname === '/index.html') {
     event.respondWith(
       fetch(event.request)
         .then(response => {

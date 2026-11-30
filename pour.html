@@ -136,7 +136,7 @@
     <div class="links">
       <button id="boardBtn">Leaderboard</button>
       <button id="soundBtn">Sound: off</button>
-      <a href="/">Back to Sal's</a>
+      <a href="/" id="backLink">Back to Sal's</a>
     </div>
   </div>
 </div>
@@ -728,6 +728,7 @@ function frame(ts) {
 }
 addEventListener('resize', resize); addEventListener('orientationchange', resize);
 resize(); soundLabel(); bestLine(); loadAll(); requestAnimationFrame(frame);
+if (/[?&]from=town/.test(location.search)) { $('backLink').href = '/town.html'; $('backLink').textContent = 'Back to town'; }
 
 if (DEBUG) window.__pour = {
   S, pour, sl, inp, P, ST, BAR, get order() { return order; }, get scene() { return scene; }, idealTilt,
