@@ -36,6 +36,17 @@ All art is drawn in code on the canvas; the old sprite sheet in `public/assets/`
 `game.html?debug` exposes `window.__salsCtl` for automated play-testing.
 The previous version is kept at `backups/game-before-arcade-upgrade.html`.
 
+## Sal's Tavern Run art (in review)
+
+`game.html` now draws with rendered image layers instead of hand-drawn canvas shapes. The rules, controls and scoring are unchanged.
+
+- Art lives in `public/assets/optimized/run-*-v1.webp`: two wall or street sections per stage (`street-a/b`, `tavern-a/b`, `kitchen-a/b`, `night-a/b`), two skies, three floors, the character atlas (`run-hero`: 8 run frames, jump, fall, slide, tumble) and the prop atlas (`run-props`: stool, keg, spill, neon sign, mug, power-ups, lamp post). Frame coordinates are the `HERO` and `PROPS` tables in `game.html`.
+- The images were generated on Higgsfield with no lettering. The game writes "SAL'S TAVERN" on the blank shop sign, puts the real logo on the hanging sign, and letters the neon sign.
+- The first stage's art loads before the Start button enables (six second cap); later stages load in the background. Until a stage's art arrives the old drawn scenery is used, so the game still works if an image fails.
+- These files are served with a one-year immutable cache. If one changes, save it under a new name (`-v2`) and update the name in `game.html`.
+
+`play.html` is a small page that links to both games, for sending to people to test. The games' back link returns to it when opened from there (`?from=play`).
+
 ## Pour & Slide (new game, in review)
 
 `pour.html` is a second game: pour a pint at the tap, then slide it down the bar to a coaster.

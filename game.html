@@ -153,7 +153,7 @@
         <div class="links">
           <button class="link" id="leaderboardBtn">Leaderboard</button>
           <button class="link" id="soundBtn">Sound off</button>
-          <a class="link" href="/">Back to site</a>
+          <a class="link" href="/" id="backLink">Back to site</a>
         </div>
         <p class="fine">Scan the table QR. Beat the room. Redeem in person.</p>
       </div>
@@ -251,16 +251,168 @@
   function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.ceil(w * L.q); c.height = Math.ceil(h * L.q); const g = c.getContext('2d'); g.scale(L.q, L.q); return { c, g, w, h }; }
   function buildGlow() {
     const make = (r, color) => { const o = mk(r * 2, r * 2), gr = o.g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)'); o.g.fillStyle = gr; o.g.fillRect(0, 0, r * 2, r * 2); return o; };
-    glow = { warm: make(110, 'rgba(255,205,120,.42)'), beer: make(30, 'rgba(255,190,90,.5)'), pink: make(90, 'rgba(255,90,120,.4)'), cool: make(110, 'rgba(180,210,255,.22)') };
+    glow = { warm: make(110, 'rgba(255,205,120,.42)'), beer: make(30, 'rgba(255,190,90,.5)'), pink: make(90, 'rgba(255,90,120,.4)'), cool: make(110, 'rgba(180,210,255,.22)'), shadow: make(32, 'rgba(0,0,0,.62)'), mote: make(8, 'rgba(255,224,160,.9)'), steam: make(40, 'rgba(235,245,245,.5)'), gold: make(60, 'rgba(255,215,110,.5)') };
+    if (IMG.props) buildSprites();
   }
   function stamp(o, x, y, alpha) { if (alpha !== undefined) ctx.globalAlpha = alpha; ctx.drawImage(o.c, x - o.w / 2, y - o.h / 2, o.w, o.h); if (alpha !== undefined) ctx.globalAlpha = 1; }
+  function light(o, x, y, alpha, w, h) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha; ctx.drawImage(o.c, x - (w || o.w) / 2, y - (h || o.h) / 2, w || o.w, h || o.h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  function shade(x, y, rx, ry, alpha) { ctx.globalAlpha = alpha; ctx.drawImage(glow.shadow.c, x - rx, y - ry, rx * 2, ry * 2); ctx.globalAlpha = 1; }
+
+  // ---------- art: rendered image layers. The drawn scenery further down is only the fallback until these load. ----------
+  const ART = '/public/assets/optimized/run-', IMG = {}, BASE = 10;
+  const SCN = {
+    street: { sky: 'sky-dusk', skyFill: '#2a2455', mids: ['street-a', 'street-b'], floor: 'floor-street', h: [460, 580, .7], f: .42, sign: true, spill: .2 },
+    tavern: { mids: ['tavern-a', 'tavern-b'], floor: 'floor-wood', h: [400, 560, .68], f: .5, wall: ['#0b0a05', '#211f0f'], post: ['#170c06', '#4b2b18', '#74482a', '#3a2012', '#120904'], gloss: .5 },
+    kitchen: { mids: ['kitchen-a', 'kitchen-b'], floor: 'floor-tile', h: [400, 560, .68], f: .5, wall: ['#101919', '#2b4241'], post: ['#3d4749', '#aeb9bb', '#e6ecec', '#8b979a', '#333c3e'], gloss: .42, tile: true },
+    night: { sky: 'sky-night', skyFill: '#0a1330', mids: ['night-a', 'night-b'], floor: 'floor-street', h: [460, 580, .7], f: .42, sign: true, dark: true, spill: .34 }
+  };
+  // sprite frames: [x, y, w, h, anchorX, groundY] in atlas pixels. 0-7 run cycle, 8 jump, 9 fall, 10 slide, 11 tumble.
+  const HERO = [[4, 4, 162, 232, 98.5, 231.7], [285, 4, 129, 231, 80.4, 232.0], [566, 4, 120, 230, 71.6, 231.7], [847, 4, 170, 202, 107.7, 232.0], [4, 287, 185, 234, 109.0, 234.0], [285, 287, 142, 233, 90.0, 233.7], [566, 287, 145, 232, 92.0, 233.7], [847, 287, 173, 207, 112.3, 233.7], [4, 570, 142, 275, 71.7, 274.8], [285, 570, 159, 254, 86.6, 254.2], [566, 570, 273, 160, 125.4, 160.3], [847, 570, 205, 211, 95.4, 211.3]];
+  const HERO_K = 120 / 232, PROP_K = 1 / 2.1;
+  const PROPS = { stool: [511, 0, 74, 132], keg: [376, 0, 131, 150], spill: [0, 524, 216, 70], neon: [84, 0, 288, 260], mug: [589, 0, 68, 84], pretzel: [730, 0, 86, 76], magnet: [820, 0, 70, 76], jukebox: [661, 0, 65, 84], star: [894, 0, 79, 76], lamp: [0, 0, 80, 520] };
+  const CORE = ['hero', 'props', 'logo', 'street-a', 'sky-dusk', 'floor-street'];
+  const LATER = ['street-b', 'tavern-a', 'floor-wood', 'tavern-b', 'kitchen-a', 'floor-tile', 'kitchen-b', 'night-a', 'sky-night', 'night-b'];
+  let sprites = {}, coreReady = false;
+  const uses = (key, name) => { const sc = SCN[key]; return sc.mids.includes(name) || sc.floor === name || sc.sky === name || (name === 'logo' && sc.sign); };
+  function loadArt(name) {
+    return new Promise(done => {
+      const im = new Image();
+      im.onload = () => {
+        IMG[name] = im;
+        if (name === 'props') buildSprites();
+        let hit = false; for (const k in layers) if (uses(layers[k].key, name)) { delete layers[k]; hit = true; }
+        if (hit && S) { ensureLayers(S.stageIdx); if (S.stageFade < 1 && S.prevStage >= 0) ensureLayers(S.prevStage); }
+        done();
+      };
+      im.onerror = () => { IMG[name] = false; done(); };
+      im.src = name === 'logo' ? '/public/assets/optimized/sals-logo-240.webp' : ART + name + '-v1.webp';
+    });
+  }
+  function prop(name, x, y, k = 1) { const m = PROPS[name], w = m[2] * PROP_K * k, h = m[3] * PROP_K * k; ctx.drawImage(IMG.props, m[0], m[1], m[2], m[3], x - w / 2, y - h, w, h); }
+  function mirrored(name, x, y, alpha) { ctx.save(); ctx.translate(x, y); ctx.scale(1, -.5); ctx.globalAlpha = alpha; prop(name, 0, 0); ctx.restore(); }
+  function buildSprites() {
+    // the hanging neon sign gets its lettering once, here, so the glow costs nothing per frame
+    const m = PROPS.neon, w = m[2] * PROP_K, h = m[3] * PROP_K, pad = 12, o = mk(w + pad * 2, h + pad * 2), g = o.g;
+    g.drawImage(IMG.props, m[0], m[1], m[2], m[3], pad, pad, w, h);
+    g.font = '700 27px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const tx = pad + w / 2, ty = pad + h * .651;
+    g.shadowColor = '#ff4f86'; g.shadowBlur = 14 * L.q; g.fillStyle = '#ff6f9c'; g.fillText("SAL'S", tx, ty); g.fillText("SAL'S", tx, ty);
+    g.shadowBlur = 4 * L.q; g.fillStyle = '#fff1f5'; g.fillText("SAL'S", tx, ty);
+    sprites = { neon: o, neonPad: pad };
+  }
+  function fit(im, w, h) { const o = mk(w, h); o.g.imageSmoothingQuality = 'high'; o.g.drawImage(im, 0, 0, w, h); return o; }
+  const artReady = sc => !!(IMG[sc.mids[0]] && IMG[sc.floor] && (!sc.sky || IMG[sc.sky]));
+  function signs(g, w, H, dark) {
+    // the tavern's blank sign board and hanging sign get the real name and logo
+    const cx = w * .5019, cy = H * .632, pw = w * .2231, ph = H * .0547, text = "SAL'S TAVERN";
+    g.save(); g.textAlign = 'left'; g.textBaseline = 'middle';
+    let size = ph * .6, sp, tw;
+    for (let pass = 0; pass < 2; pass++) { g.font = '600 ' + size + 'px Fraunces, Georgia, serif'; sp = size * .2; tw = -sp; for (const ch of text) tw += g.measureText(ch).width + sp; if (tw > pw * .84) size *= pw * .84 / tw; }
+    g.shadowColor = dark ? 'rgba(255,205,130,.9)' : 'rgba(0,0,0,.65)'; g.shadowBlur = (dark ? 5 : 1.5) * L.q; g.shadowOffsetY = dark ? 0 : L.q;
+    g.fillStyle = dark ? '#ffe9bd' : '#ecd9a8';
+    let x = cx - tw / 2; for (const ch of text) { g.fillText(ch, x, cy + size * .05); x += g.measureText(ch).width + sp; }
+    g.restore();
+    const sx = w * .649, sy = H * .697, r = w * .0212;
+    g.save(); g.beginPath(); g.arc(sx, sy, r * .84, 0, Math.PI * 2); g.fillStyle = dark ? '#cfc2a3' : '#f1e6cd'; g.fill(); g.lineWidth = r * .09; g.strokeStyle = '#2a1a10'; g.stroke();
+    if (IMG.logo) { const lw = r * 1.5, lh = lw * IMG.logo.height / IMG.logo.width; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.logo, sx - lw / 2, sy - lh / 2, lw, lh); }
+    g.restore();
+  }
+  function buildArt(key) {
+    const sc = SCN[key], G = L.G, base = G - BASE, q = L.q, H = Math.round(Math.max(sc.h[0], Math.min(sc.h[1], G * sc.h[2])));
+    const set = { art: true, key, H, mids: [], refl: [] };
+    sc.mids.forEach((n, k) => {
+      const im = IMG[n]; if (!im) return;
+      const w = Math.round(H * im.width / im.height), o = fit(im, w, H), g = o.g;
+      if (sc.sign && k === 0) signs(g, w, H, sc.dark);
+      if (sc.wall) {   // the top of an interior wall melts into the dark of the ceiling
+        const fh = H * .16, gr = g.createLinearGradient(0, 0, 0, fh); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, 0, w, fh); g.globalCompositeOperation = 'source-over';
+      }
+      set.mids.push(o);
+      if (sc.gloss) {  // a faded, flipped copy of the wall's foot, laid on the polished floor
+        const RH = 72, r = mk(w, RH), rg = r.g, src = Math.min(H, RH * 1.7);
+        rg.save(); rg.translate(0, RH); rg.scale(1, -1); rg.drawImage(o.c, 0, Math.floor((H - src) * q), o.c.width, Math.floor(src * q), 0, 0, w, RH); rg.restore();
+        const gr = rg.createLinearGradient(0, 0, 0, RH); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(.55, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        rg.globalCompositeOperation = 'destination-in'; rg.fillStyle = gr; rg.fillRect(0, 0, w, RH);
+        set.refl.push(r);
+      }
+    });
+    if (sc.sky) {
+      const hy = base - H * .72 - 60, ih = Math.round(Math.max(420, hy / .66 + 4)), im = IMG[sc.sky];
+      set.far = fit(im, Math.round(ih * im.width / im.height), ih); set.farY = Math.round(hy - ih * .66);
+    }
+    const fim = IMG[sc.floor], fh = Math.ceil(L.wh - base) + 2, fw = Math.round(fh * fim.width / fim.height * 1.5), fl = fit(fim, fw, fh), fg = fl.g;
+    if (sc.dark) { fg.fillStyle = 'rgba(6,10,36,.5)'; fg.fillRect(0, 0, fw, fh); }
+    const fgr = fg.createLinearGradient(0, 0, 0, fh); fgr.addColorStop(0, 'rgba(0,0,0,.1)'); fgr.addColorStop(.12, 'rgba(0,0,0,0)'); fgr.addColorStop(.5, 'rgba(0,0,0,.1)'); fgr.addColorStop(1, 'rgba(0,0,0,.6)');
+    fg.fillStyle = fgr; fg.fillRect(0, 0, fw, fh);
+    set.floor = fl;
+    if (sc.post) {   // a post hides the join between two wall sections
+      const ph = base + 6, p = mk(44, ph), g = p.g, grad = (x0, x1) => { const gr = g.createLinearGradient(x0, 0, x1, 0); sc.post.forEach((c, k) => gr.addColorStop(k / (sc.post.length - 1), c)); return gr; };
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(3, 0, 38, ph);
+      g.fillStyle = grad(8, 36); g.fillRect(8, 0, 28, ph);
+      g.fillStyle = grad(0, 44); g.fillRect(0, ph - 36, 44, 36); g.fillRect(2, ph - 46, 40, 10);
+      g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(0, ph - 36, 44, 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, ph - 5, 44, 5);
+      set.post = p;
+    }
+    return set;
+  }
+  function seq(list, scroll, y, post) {
+    let per = 0; for (const o of list) per += o.w;
+    const x0 = -(((scroll % per) + per) % per);
+    for (let n = 0, x = x0; x < L.ww; x += list[n % list.length].w, n++) { const o = list[n % list.length]; if (x + o.w > 0) ctx.drawImage(o.c, Math.floor(x), y, o.w + 1, o.h); }
+    if (post) for (let n = 0, x = x0; x < L.ww + 44; x += list[n % list.length].w, n++) if (x > -44) ctx.drawImage(post.c, Math.floor(x - post.w / 2), 0, post.w, post.h);
+  }
+  function tile(o, scroll, y, mirror) {
+    const per = mirror ? o.w * 2 : o.w;
+    for (let n = 0, x = -(scroll % per); x < L.ww; x += o.w, n++) {
+      if (x + o.w <= 0) continue;
+      if (mirror && n % 2) { ctx.save(); ctx.translate(Math.floor(x) + o.w, y); ctx.scale(-1, 1); ctx.drawImage(o.c, -1, 0, o.w + 1, o.h); ctx.restore(); }
+      else ctx.drawImage(o.c, Math.floor(x), y, o.w + 1, o.h);
+    }
+  }
+  function pendant(x, ly, tav, base) {
+    ctx.fillStyle = tav ? '#0c0a08' : '#1c2526'; ctx.fillRect(x - 1, 0, 2, ly);
+    const gr = ctx.createLinearGradient(x - 24, 0, x + 24, 0);
+    if (tav) { gr.addColorStop(0, '#5a3d16'); gr.addColorStop(.35, '#e2b866'); gr.addColorStop(.6, '#b78945'); gr.addColorStop(1, '#4a3212'); }
+    else { gr.addColorStop(0, '#56626a'); gr.addColorStop(.35, '#eef3f4'); gr.addColorStop(.6, '#aab4b6'); gr.addColorStop(1, '#3f494d'); }
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x - 7, ly); ctx.lineTo(x + 7, ly); ctx.quadraticCurveTo(x + 20, ly + 6, x + 25, ly + 21); ctx.lineTo(x - 25, ly + 21); ctx.quadraticCurveTo(x - 20, ly + 6, x - 7, ly); ctx.fill();
+    rr(ctx, x - 5, ly - 7, 10, 8, 2, tav ? '#8a6a2e' : '#7a868a');
+    ell(ctx, x, ly + 22, 15, 4.5, '#fff0c8');
+    light(glow.warm, x, ly + 30, tav ? .95 : .6);
+    light(glow.warm, x, base + 22, tav ? .34 : .2, 330, 56);
+  }
+  function drawScene(i) {
+    const set = layers[i];
+    if (!set || !set.art) return drawSceneOld(i);
+    const sc = SCN[set.key], G = L.G, base = G - BASE, d = S.distance, top = base - set.H;
+    if (sc.sky) { ctx.fillStyle = sc.skyFill; ctx.fillRect(0, 0, L.ww, base); tile(set.far, d * .05, set.farY, true); }
+    else { const wall = ctx.createLinearGradient(0, 0, 0, Math.max(40, top + set.H * .16)); wall.addColorStop(0, sc.wall[0]); wall.addColorStop(1, sc.wall[1]); ctx.fillStyle = wall; ctx.fillRect(0, 0, L.ww, base); }
+    seq(set.mids, d * sc.f, top + 6, set.post);
+    tile(set.floor, d, base, !sc.tile);
+    if (sc.gloss) { ctx.globalAlpha = sc.gloss; seq(set.refl, d * sc.f, base); ctx.globalAlpha = 1; }
+    if (sc.spill) {   // light from the shop windows falls across the sidewalk
+      const gr = ctx.createLinearGradient(0, base, 0, base + 64); gr.addColorStop(0, 'rgba(255,186,104,' + sc.spill + ')'); gr.addColorStop(1, 'rgba(255,186,104,0)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(0, base, L.ww, 64); ctx.globalCompositeOperation = 'source-over';
+    }
+    if (sc.sky) {
+      if (IMG.props) for (let x = -((d * .78) % 660) + 360; x < L.ww + 160; x += 660) {
+        light(glow.warm, x, base + 14, sc.dark ? .5 : .3, 300, 50);
+        prop('lamp', x, base + 4);
+        light(glow.warm, x, base - 211, sc.dark ? 1 : .72);
+      }
+    } else {
+      const ly = Math.max(64, top + set.H * .12);
+      for (let x = -((d * .64) % 540) + 270; x < L.ww + 180; x += 540) pendant(x, ly, set.key === 'tavern', base);
+    }
+  }
 
   // ---------- scenery: each stage is two pre-drawn parallax strips plus a live floor ----------
   function ensureLayers(i) {
-    if (layers[i]) return;
+    const key = STAGES[i].key, ready = artReady(SCN[key]);
+    if (layers[i] && (layers[i].art || !ready)) return;
     Object.keys(layers).forEach(k => { if (Number(k) !== S.stageIdx && Number(k) !== S.prevStage && Number(k) !== i) delete layers[k]; });
-    const key = STAGES[i].key;
-    layers[i] = key === 'tavern' ? buildTavern() : key === 'kitchen' ? buildKitchen() : buildStreet(key === 'night');
+    layers[i] = ready ? buildArt(key) : key === 'tavern' ? buildTavern() : key === 'kitchen' ? buildKitchen() : buildStreet(key === 'night');
+    layers[i].key = key;
   }
 
   function buildStreet(night) {
@@ -432,7 +584,7 @@
     for (let x = -off; x < L.ww; x += o.w) ctx.drawImage(o.c, Math.floor(x), y, o.w + 1, o.h);
   }
 
-  function drawScene(i) {
+  function drawSceneOld(i) {
     const key = STAGES[i].key, G = L.G, set = layers[i], d = S.distance;
     if (key === 'street' || key === 'night') {
       const night = key === 'night', sky = ctx.createLinearGradient(0, 0, 0, G);
@@ -484,7 +636,37 @@
   }
 
   // ---------- actors ----------
+  function drawHero() {
+    const p = S.player, G = L.G, air = Math.min(1, Math.max(0, (G - p.y) / 240)), gloss = SCN[STAGES[S.stageIdx].key].gloss;
+    const dying = S.mode === 'dying';
+    let fi, bottom = 0, k = HERO_K;
+    if (dying) { fi = 11; bottom = 4; }
+    else if (p.sliding) { fi = 10; k *= .86; bottom = 5; }
+    else if (!p.grounded) { fi = p.vy < 120 ? 8 : 9; bottom = fi === 8 ? 12 : 4; }
+    else fi = Math.floor((((p.run / (Math.PI * 2)) % 1) + 1) % 1 * 8);
+    const m = HERO[fi], w = m[2] * k, h = m[3] * k, ox = -m[4] * k, oy = -m[5] * k + bottom;
+    const put = () => ctx.drawImage(IMG.hero, m[0], m[1], m[2], m[3], ox, oy, w, h);
+    shade(p.x + (p.sliding ? 6 : 0), G + 4, (p.sliding ? 46 : 30) * (1 - air * .45), 8 * (1 - air * .4), 1 - air * .55);
+    if (gloss && !dying) { ctx.save(); ctx.translate(p.x, G + 5 + (G - p.y) * .5); ctx.scale(1, -.5); ctx.globalAlpha = .17 * (1 - air * .7); if (p.sliding) ctx.rotate(-.16); put(); ctx.restore(); }
+    ctx.save(); ctx.translate(p.x, p.y);
+    if (S.t < p.invuln && Math.floor(S.t * 14) % 2) ctx.globalAlpha = .45;
+    if (dying) { ctx.translate(0, -50); ctx.rotate(p.spin * .55); ctx.translate(0, 50); }
+    else if (p.sliding) ctx.rotate(-.16);
+    else if (!p.grounded) {
+      const ft = (S.t - p.jumpAt) / .46;
+      if (p.jumpWasAir && ft < 1) { ctx.translate(0, -58); ctx.rotate((1 - Math.pow(1 - ft, 2)) * Math.PI * 2); ctx.translate(0, 58); }   // the second jump is a front flip
+      else ctx.rotate(Math.max(-.1, Math.min(.14, p.vy / 5200)));
+    } else { const sq = p.squash; ctx.scale(1 + sq * .13, 1 - sq * .13); ctx.translate(0, Math.abs(Math.sin(p.run)) * -2.5); }
+    put();
+    ctx.restore();
+    if (S.fx.shield) {
+      const cy = p.y - (p.sliding ? 24 : 54), rx = p.sliding ? 62 : 46, ry = p.sliding ? 38 : 68;
+      light(glow.gold, p.x, cy, .5 + Math.sin(S.t * 6) * .12, rx * 2.3, ry * 2.3);
+      ctx.save(); ctx.globalAlpha = .6 + Math.sin(S.t * 6) * .15; ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(p.x, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  }
   function drawPlayer() {
+    if (IMG.hero) return drawHero();
     const p = S.player, G = L.G, air = Math.min(1, Math.max(0, (G - p.y) / 240));
     ell(ctx, p.x, G + 6, 26 * (1 - air * .45), 6 * (1 - air * .4), 'rgba(0,0,0,' + (.34 * (1 - air * .55)) + ')');
     ctx.save(); ctx.translate(p.x, p.y);
@@ -540,6 +722,21 @@
   function drawObstacle(o) {
     const G = L.G, x = o.x;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (IMG.props) {
+      const gloss = SCN[STAGES[S.stageIdx].key].gloss;
+      if (o.type === 'stool') { shade(x, G + 3, 27, 7, .9); if (gloss) mirrored('stool', x, G + 4, .16); prop('stool', x, G + 3); }
+      else if (o.type === 'keg') { shade(x + 2, G + 3, 38, 8, .95); if (gloss) mirrored('keg', x + 6, G + 4, .16); prop('keg', x + 6, G + 3); }
+      else if (o.type === 'spill') { shade(x + 4, G + 3, 54, 6, .5); prop('spill', x + 4, G + 5); light(glow.beer, x - 4, G - 4, .5, 120, 26); }
+      else {
+        const n = sprites.neon, pad = sprites.neonPad, sw = PROPS.neon[2] * PROP_K, sh = PROPS.neon[3] * PROP_K, top = G - 62 - sh * .992;
+        const pulse = .78 + Math.sin(S.t * 9 + x * .01) * .22;
+        ctx.fillStyle = '#0c0a08'; ctx.fillRect(x - sw * .286 - 1, 0, 2, top + 6); ctx.fillRect(x + sw * .296 - 1, 0, 2, top + 6);
+        ctx.drawImage(n.c, x - sw / 2 - pad, top - pad, n.w, n.h);
+        light(glow.pink, x, top + sh * .65, .75 * pulse, 250, 170);
+        light(glow.pink, x, G + 8, .3 * pulse, 240, 40);
+      }
+      return;
+    }
     if (o.type === 'stool') {
       ell(ctx, x, G + 5, 30, 6, 'rgba(0,0,0,.34)');
       line(ctx, [x - 14, G - 46, x - 22, G], '#6b4324', 6); line(ctx, [x + 14, G - 46, x + 22, G], '#6b4324', 6); line(ctx, [x - 18, G - 20, x + 18, G - 20], '#8a5c33', 4);
@@ -568,6 +765,11 @@
 
   function drawBeer(b) {
     const y = L.G - b.h + Math.sin(b.bob) * 4;
+    if (IMG.props) {
+      light(glow.beer, b.x, y, .85 + Math.sin(b.bob * 1.7) * .15, 76, 76);
+      ctx.save(); ctx.translate(b.x, y); ctx.rotate(Math.sin(b.bob) * .1); prop('mug', 1, 17, .84); ctx.restore();
+      return;
+    }
     stamp(glow.beer, b.x, y);
     ctx.save(); ctx.translate(b.x, y); ctx.rotate(Math.sin(b.bob) * .08);
     ctx.lineWidth = 3; ctx.strokeStyle = '#fff8e8'; ctx.beginPath(); ctx.arc(9, 2, 6, -Math.PI / 2, Math.PI / 2); ctx.stroke();
@@ -579,6 +781,16 @@
 
   function drawPower(p) {
     const y = L.G - p.h + Math.sin(p.bob) * 7, col = { shield: '#e0b565', magnet: '#ff6b76', slow: '#8fb4ff', golden: '#ffd76a' }[p.type];
+    if (IMG.props) {
+      const name = { shield: 'pretzel', magnet: 'magnet', slow: 'jukebox', golden: 'star' }[p.type], beat = Math.sin(S.t * 5);
+      light(glow.warm, p.x, y, .9, 190, 190);
+      ctx.save(); ctx.translate(p.x, y);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = col; ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(0, 0, 29 + beat * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(0, 0, 36 + beat * 3, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.rotate(Math.sin(p.bob * .8) * .12); prop(name, 0, 20, 1.08);
+      ctx.restore();
+      return;
+    }
     stamp(glow.warm, p.x, y, .7);
     ctx.save(); ctx.translate(p.x, y);
     ell(ctx, 0, 0, 24, 24, '#16110d'); ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
@@ -596,6 +808,25 @@
   function dust(x, y, n) { for (let i = 0; i < n; i++) S.parts.push({ x: x + (Math.random() - .5) * 16, y, vx: -60 - Math.random() * 150, vy: -20 - Math.random() * 80, life: .22 + Math.random() * .25, max: .47, r: 3 + Math.random() * 3, color: 'rgba(255,248,232,.55)' }); }
   function pop(text, x, y, color = '#fff8e8', size = 15) { S.pops.push({ text, x, y, color, size, life: .9 }); }
   function banner(title, sub) { S.banner = { title, sub, life: 2.4 }; }
+  function drawAmbient() {
+    const key = STAGES[S.stageIdx].key, G = L.G, n = key === 'tavern' ? 22 : key === 'kitchen' ? 9 : 9, d = S.distance, t = S.t + S.distance * .002;
+    for (let i = 0; i < n; i++) {
+      const a = (i * 97.13) % 1 + i * .618, sp = .35 + (i % 5) * .13;
+      if (key === 'tavern') {
+        const x = (((i * 173.7 - d * (.5 + sp * .5)) % (L.ww + 60)) + L.ww + 60) % (L.ww + 60) - 30, y = (i * 91.3 + Math.sin(t * .5 + a * 6) * 26 - t * 6 * sp) % (G - 40);
+        light(glow.mote, x, (y + G) % (G - 40) + 20, .25 + .3 * Math.abs(Math.sin(t * 1.3 + i)), 5 + (i % 3) * 3, 5 + (i % 3) * 3);
+      } else if (key === 'kitchen') {
+        const life = ((t * .22 * sp + a) % 1), x = (((i * 233.1 - d * .5) % (L.ww + 200)) + L.ww + 200) % (L.ww + 200) - 100 + Math.sin(life * 5 + i) * 14;
+        ctx.globalAlpha = Math.sin(life * Math.PI) * .2; const r = 36 + life * 60; ctx.drawImage(glow.steam.c, x - r, G - 150 - life * 240 - r, r * 2, r * 2); ctx.globalAlpha = 1;
+      } else {
+        const x = (((i * 211.3 - d * (.9 + sp * .5) - t * 30) % (L.ww + 80)) + L.ww + 80) % (L.ww + 80) - 40, y = ((i * 137.9 + t * (26 + sp * 30)) % (G + 30)) - 20;
+        ctx.save(); ctx.translate(x, y + Math.sin(t * 2 + i) * 6); ctx.rotate(t * (1 + sp) + i); ctx.globalAlpha = key === 'night' ? .55 : .85;
+        ctx.fillStyle = ['#d9622b', '#e89a34', '#b8402a', '#e8b64a'][i % 4]; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(0, -4.5, 6, 0); ctx.quadraticCurveTo(0, 4.5, -5, 0); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
   function stepFx(dt) {
     for (const p of S.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 620 * dt; }
     S.parts = S.parts.filter(p => p.life > 0);
@@ -638,7 +869,7 @@
     els.howTo.classList.toggle('hide', kind !== 'ready'); els.missionList.classList.toggle('hide', kind === 'pause');
     if (kind === 'ready') {
       els.overlayEyebrow.textContent = "Sal's Tavern · Hoosick Falls"; els.overlayTitle.textContent = "Sal's Tavern Run";
-      els.overlayText.textContent = "Dash down Classic Street, grab every beer, and don't spill."; els.startBtn.textContent = 'Start run';
+      els.overlayText.textContent = "Dash down Classic Street, grab every beer, and don't spill."; els.startBtn.textContent = coreReady ? 'Start run' : 'Loading…'; els.startBtn.disabled = !coreReady;
     } else if (kind === 'pause') {
       els.overlayEyebrow.textContent = 'Paused'; els.overlayTitle.textContent = 'Catch your breath.';
       els.overlayText.textContent = 'Your run is waiting right where you left it.'; els.startBtn.textContent = 'Resume';
@@ -652,6 +883,7 @@
   }
 
   function startRun() {
+    if (!coreReady) return;
     S = fresh(); placePlayer(); ensureLayers(0);
     sessionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now();
     S.mode = 'playing'; S.cursor = L.ww + 260;
@@ -742,10 +974,10 @@
   const playerRect = () => { const p = S.player; return p.sliding ? { x: p.x - 22, y: p.y - 38, w: 44, h: 34 } : { x: p.x - 14, y: p.y - 80, w: 28, h: 76 }; };
   function obstacleRect(o) {
     const G = L.G;
-    if (o.type === 'stool') return { x: o.x - 21, y: G - 56, w: 42, h: 56 };
-    if (o.type === 'keg') return { x: o.x - 26, y: G - 60, w: 52, h: 60 };
-    if (o.type === 'spill') return { x: o.x - 40, y: G - 10, w: 80, h: 10 };
-    return { x: o.x - 52, y: G - 420, w: 104, h: 362 };
+    if (o.type === 'stool') return { x: o.x - 16, y: G - 58, w: 32, h: 58 };
+    if (o.type === 'keg') return { x: o.x - 25, y: G - 64, w: 50, h: 64 };
+    if (o.type === 'spill') return { x: o.x - 42, y: G - 12, w: 84, h: 12 };
+    return { x: o.x - 56, y: G - 420, w: 112, h: 358 };
   }
   const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   function addCombo(points, x, y, label) {
@@ -884,6 +1116,7 @@
       }
       drawPlayer();
     }
+    if (layers[S.stageIdx] && layers[S.stageIdx].art) drawAmbient();
     for (const q of S.parts) { ctx.globalAlpha = Math.max(0, Math.min(1, q.life / q.max * 1.4)); ell(ctx, q.x, q.y, q.r, q.r, q.color); }
     ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const q of S.pops) { ctx.globalAlpha = Math.max(0, Math.min(1, q.life * 2.2)); ctx.font = '800 ' + q.size + 'px "Inter Tight", system-ui, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(12,10,8,.7)'; ctx.strokeText(q.text, q.x, q.y); ctx.fillStyle = q.color; ctx.fillText(q.text, q.x, q.y); }
@@ -981,11 +1214,15 @@
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => renderBoard(t.dataset.board)));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(() => {});
 
-  window.__salsDebug = () => ({ mode: S.mode, t: Number(S.t.toFixed(2)), score: S.score, distance: Math.round(S.distance), speed: Math.round(S.speed), tier: S.tier, stage: STAGES[S.stageIdx].name, beers: S.beers, combo: S.combo, maxCombo: S.maxCombo, cleared: S.cleared, near: S.near, world: { w: Math.round(L.ww), h: Math.round(L.wh), ground: L.G, scale: Number(L.s.toFixed(2)) }, obstacles: S.obstacles.filter(o => !o.passed).map(o => ({ type: o.type, kind: o.kind, x: Math.round(o.x) })), player: { x: Math.round(S.player.x), y: Math.round(S.player.y), grounded: S.player.grounded, sliding: S.player.sliding, airJumps: S.player.airJumps }, reason: S.reason });
+  window.__salsDebug = () => ({ mode: S.mode, t: Number(S.t.toFixed(2)), score: S.score, distance: Math.round(S.distance), speed: Math.round(S.speed), tier: S.tier, stage: STAGES[S.stageIdx].name, beers: S.beers, combo: S.combo, maxCombo: S.maxCombo, cleared: S.cleared, near: S.near, world: { w: Math.round(L.ww), h: Math.round(L.wh), ground: L.G, scale: Number(L.s.toFixed(2)) }, obstacles: S.obstacles.filter(o => !o.passed).map(o => ({ type: o.type, kind: o.kind, x: Math.round(o.x) })), player: { x: Math.round(S.player.x), y: Math.round(S.player.y), grounded: S.player.grounded, sliding: S.player.sliding, airJumps: S.player.airJumps }, reason: S.reason, art: Object.keys(IMG).filter(k => IMG[k]).length + '/' + (CORE.length + LATER.length), artStage: !!(layers[S.stageIdx] && layers[S.stageIdx].art) });
   if (new URLSearchParams(location.search).has('debug')) window.__salsCtl = { press: pressJump, release: releaseJump, slide: () => requestSlide(false), start: startRun, warp: d => { S.distance = d; }, state: () => S };
 
+  if (/[?&]from=play/.test(location.search)) { $('backLink').href = '/play.html'; $('backLink').textContent = 'All games'; }
   S = fresh(); resize(); syncSound(); setOverlay('ready'); updateHud(true);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layers = {}; ensureLayers(S.stageIdx); });
+  const coreDone = () => { if (coreReady) return; coreReady = true; els.startBtn.disabled = false; if (S.mode === 'ready') els.startBtn.textContent = 'Start run'; };
+  Promise.all(CORE.map(loadArt)).then(() => { coreDone(); LATER.reduce((chain, name) => chain.then(() => loadArt(name)), Promise.resolve()); });
+  setTimeout(coreDone, 6000);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layers = {}; if (IMG.props) buildSprites(); ensureLayers(S.stageIdx); });
   last = performance.now(); requestAnimationFrame(frame);
 })();
 </script>

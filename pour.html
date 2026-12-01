@@ -729,6 +729,7 @@ function frame(ts) {
 addEventListener('resize', resize); addEventListener('orientationchange', resize);
 resize(); soundLabel(); bestLine(); loadAll(); requestAnimationFrame(frame);
 if (/[?&]from=town/.test(location.search)) { $('backLink').href = '/town.html'; $('backLink').textContent = 'Back to town'; }
+if (/[?&]from=play/.test(location.search)) { $('backLink').href = '/play.html'; $('backLink').textContent = 'All games'; }
 
 if (DEBUG) window.__pour = {
   S, pour, sl, inp, P, ST, BAR, get order() { return order; }, get scene() { return scene; }, idealTilt,
