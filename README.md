@@ -60,6 +60,15 @@ Difficulty (second pass, in review): the run starts at 330 px/s and reaches top 
 - **Leaderboard:** same API as the runner with `game=pour`, stored under separate `sals-pour:*` keys.
 - **Testing:** add `?debug` for `window.__pour` hooks, `?debug&grid` to draw the bar's perspective grid.
 
+### Daily Shift (in review)
+
+`pour.html` now has a second mode beside the endless one. "Today's shift" is six rounds: three pour-and-slide orders and three quick games (remember four orders, slice garnishes, stack beer crates), in an order and with details seeded from the date in New York, so everyone gets the same shift each day.
+
+- Each round scores 0 to 100 and shows as 🍺 (88+), 🟨 (60+), 🟧 (35+) or 💥. Points are ten per score point plus 250 for a 🍺.
+- The first finished shift of the day is saved on the device (`salsShift` in localStorage) with a day streak; later runs that day are practice. "Share my result" uses the phone's share sheet, or copies the text.
+- There is no shared daily leaderboard yet. That needs the KV store connected, and a `sals-shift` board added to `api/submit-score.js` and `api/leaderboard.js`.
+- Shift #1 is 1 December 2026 (`SHIFT_EPOCH`). The item art for the quick games is `pour-mini-v1.webp` (`MINI` table in `pour.html`).
+
 ## Around Town (3D free-roam, first slice, in review)
 
 `town.html` is a third-person walk around one block of an invented, Hoosick Falls-style village. It is not a map of the real streets.

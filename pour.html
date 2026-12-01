@@ -70,6 +70,8 @@
     .btn.ghost { margin-top: 12px; background: rgba(255,246,228,.12); color: var(--cream); }
     .links { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
     .links button, .links a { background: none; border: 0; padding: 8px 2px; font-size: 14px; font-weight: 700; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,246,228,.4); }
+    .marks { margin-top: 16px; font-size: 34px; letter-spacing: 5px; line-height: 1; }
+    .daily-line { margin-top: 12px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--muted); text-wrap: balance; }
     .best { margin-top: 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
     .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: end center; background: rgba(0,0,0,.6); }
@@ -119,7 +121,8 @@
   <div class="sheet-inner">
     <div class="eyebrow" id="sheetEyebrow">Sal's Tavern · Hoosick Falls</div>
     <h1 id="sheetTitle">Pour &amp; Slide</h1>
-    <p id="sheetText">Pour the perfect pint, then slide it down the bar to the right seat.</p>
+    <p id="sheetText">Pour the perfect pint, then slide it down the bar to the right seat. Today’s shift mixes in three quick bar games.</p>
+    <div class="marks" id="marks" hidden></div>
     <ol class="steps" id="howTo">
       <li>Hold to pour. Start with your thumb out at the edge, so the glass tilts.</li>
       <li>Slide your thumb to the middle as it fills. Let go near the top.</li>
@@ -130,7 +133,10 @@
       <div><dt>Perfect</dt><dd id="stPerfect">0</dd></div>
       <div><dt>Best streak</dt><dd id="stStreak">0</dd></div>
     </dl>
-    <button class="btn" id="startBtn" disabled>Loading…</button>
+    <button class="btn" id="shareBtn" hidden>Share my result</button>
+    <button class="btn" id="dailyBtn" disabled>Loading…</button>
+    <div class="daily-line" id="dailyLine"></div>
+    <button class="btn ghost" id="startBtn" disabled>Loading…</button>
     <button class="btn ghost" id="submitBtn" hidden>Put my score on the board</button>
     <div class="best" id="bestLine"></div>
     <div class="links">
@@ -176,7 +182,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ==
 
 // ------------------------------------------------------------------ assets
 const ASSET = '/public/assets/optimized/';
-const SRC = { scene: 'pour-scene-v1.webp', bar: 'pour-bar-v1.webp', glass: 'pour-glass-v1.webp', pint: 'pour-pint-v1.webp', foam: 'pour-foam-v1.webp', beer: 'pour-beer-v1.webp' };
+const SRC = { scene: 'pour-scene-v1.webp', bar: 'pour-bar-v1.webp', glass: 'pour-glass-v1.webp', pint: 'pour-pint-v1.webp', foam: 'pour-foam-v1.webp', beer: 'pour-beer-v1.webp', mini: 'pour-mini-v1.webp' };
 const IMG = {}; let ready = false;
 function loadAll() {
   let left = Object.keys(SRC).length, failed = false;
@@ -263,21 +269,22 @@ const parts = [];
 
 function makeOrder(n) {
   const pool = n < 2 ? ['lager'] : n < 5 ? ['lager', 'amber'] : n < 9 ? ['lager', 'amber', 'ipa'] : ['lager', 'amber', 'ipa', 'stout'];
-  const key = pool[Math.floor(Math.random() * pool.length)];
+  const R = S.shift ? S.shift.rng : Math.random, rR = (a, b) => a + R() * (b - a);
+  const key = pool[Math.floor(R() * pool.length)];
   const zr = n < 3 ? [2.2, 3.2] : n < 8 ? [2.0, 4.0] : [1.9, 4.7];
-  let Z = 0; for (let i = 0; i < 8; i++) { Z = rnd(zr[0], zr[1]); if (Math.abs(Z - S.lastZ) > .45) break; }
+  let Z = 0; for (let i = 0; i < 8; i++) { Z = rR(zr[0], zr[1]); if (Math.abs(Z - S.lastZ) > .45) break; }
   S.lastZ = Z;
-  const X = n < 4 ? 0 : rnd(-1, 1) * Math.min(.22, .05 * (n - 3));
+  const X = n < 4 ? 0 : rR(-1, 1) * Math.min(.22, .05 * (n - 3));
   const T = Math.max(7, 18 - n * .35);
-  return { n, key, beer: BEERS[key], flow: BEERS[key].flow * (1 + Math.min(n, 40) * .02), X, Z, seat: Math.max(1, Math.round((Z - 1.5) / .4)), name: NAMES[Math.floor(Math.random() * NAMES.length)], T, time: T, pour: 0, slide: 0, hints: n < 2 && S.plays <= 4 };
+  return { n, key, beer: BEERS[key], flow: BEERS[key].flow * (1 + Math.min(n, 40) * .02), X, Z, seat: Math.max(1, Math.round((Z - 1.5) / .4)), name: NAMES[Math.floor(R() * NAMES.length)], T, time: T, pour: 0, slide: 0, hints: n < 2 && S.plays <= 4 && !S.shift };
 }
 
-function startGame() {
-  audioInit();
+function startGame() { begin(); nextOrder(); }
+function begin() {
+  audioInit(); S.shift = null; mini = null;
   Object.assign(S, { mode: 'play', paused: false, t: 0, score: 0, strikes: 0, served: 0, perfects: 0, streak: 0, bestStreak: 0, n: 0, lastZ: 0, fade: 0, fadeDir: 0, shake: 0, startedAt: performance.now(), submitted: false, sessionId: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) });
   S.plays++; store.set('salsPourPlays', S.plays);
   $('sheet').hidden = true; $('hud').hidden = false; parts.length = 0;
-  nextOrder();
 }
 function nextOrder() {
   order = makeOrder(S.n++);
@@ -313,6 +320,12 @@ function settle() {
   order.slide = slide;
   const q = (order.pour + slide) / 2;
   if (q < 35) return strike('Sent back', slide < 30 ? 'Nowhere near the seat' : 'They wanted a better pour');
+  if (S.shift) {   // a daily round is scored on quality alone
+    record(Math.round(q)); S.served++; if (q >= 88) S.perfects++;
+    toast(q >= 88 ? 'Perfect serve' : q >= 60 ? 'Nice one' : 'Sloppy', 'Pour ' + order.pour + ' · Slide ' + slide, false);
+    if (slide >= 88) { sfx.clink(); buzz(20); } else sfx.thud();
+    S.state = 'result'; S.until = S.t + 1.5; return hud();
+  }
   const perfect = order.pour >= 88 && slide >= 88;
   S.streak = perfect ? S.streak + 1 : 0; S.bestStreak = Math.max(S.bestStreak, S.streak); if (perfect) S.perfects++;
   const mult = 1 + Math.min(S.streak, 8) * .25;
@@ -323,7 +336,7 @@ function settle() {
   S.state = 'result'; S.until = S.t + 1.5; hud();
 }
 function strike(main, sub) {
-  S.strikes++; S.streak = 0; sfx.slide(false); sfx.bad(); buzz([30, 40, 60]);
+  S.strikes++; S.streak = 0; sfx.slide(false); sfx.bad(); buzz([30, 40, 60]); if (S.shift) record(0);
   toast(main, sub, true); S.state = 'result'; S.until = S.t + 1.6; setHint(''); hud();
 }
 function smash(px, py) {
@@ -339,7 +352,7 @@ function endGame() {
   $('howTo').hidden = true; $('stats').hidden = false;
   $('stServed').textContent = S.served; $('stPerfect').textContent = S.perfects; $('stStreak').textContent = S.bestStreak;
   $('startBtn').textContent = 'Pour again'; $('submitBtn').hidden = S.score <= 0; $('submitBtn').disabled = false; $('submitBtn').textContent = 'Put my score on the board';
-  bestLine(); $('sheet').hidden = false; scene = 'pour';
+  bestLine(); dailyUI('over'); $('sheet').hidden = false; scene = 'pour';
 }
 function bestLine() { $('bestLine').textContent = S.best ? 'Your best: ' + S.best.toLocaleString() : ''; }
 function startFade(fn) { if (S.fadeDir === 0) { S.fadeDir = 1; S.fadeFn = fn; } }
@@ -349,9 +362,10 @@ let hintText = null;
 function setHint(t) { if (t !== hintText) { hintText = t; $('tHint').textContent = t; } }
 function hud() {
   $('score').textContent = S.score.toLocaleString();
-  $('mult').textContent = S.streak > 0 ? 'x' + (1 + Math.min(S.streak, 8) * .25) + ' streak' : '';
-  [...$('strikes').children].forEach((el, i) => el.classList.toggle('gone', i < S.strikes));
-  if (order) { $('tBeer').textContent = order.beer.name; $('tSeat').textContent = 'Seat ' + order.seat + ' · ' + order.name; }
+  $('mult').textContent = S.shift ? 'Round ' + Math.min(S.shift.i + 1, 6) + ' of 6' : S.streak > 0 ? 'x' + (1 + Math.min(S.streak, 8) * .25) + ' streak' : '';
+  [...$('strikes').children].forEach((el, i) => el.classList.toggle('gone', i < S.strikes)); $('strikes').style.visibility = S.shift ? 'hidden' : '';
+  if (scene === 'mini' && mini) { $('tBeer').textContent = mini.title; $('tSeat').textContent = ''; }
+  else if (order) { $('tBeer').textContent = order.beer.name; $('tSeat').textContent = 'Seat ' + order.seat + ' · ' + order.name; }
 }
 function toast(main, sub, bad, small) {
   const el = $('toast'); $('toastMain').textContent = main; $('toastSub').textContent = sub || '';
@@ -370,7 +384,8 @@ function update(dt) {
     if (sl.intro > 0) sl.intro -= dt; else { tick(dt); if (sl.charge >= 0) sl.charge += dt; }
   }
   else if (S.state === 'slide') updateSlide(dt);
-  else if (S.state === 'result') { if (S.t >= S.until && !S.fadeDir) { S.until = Infinity; if (S.strikes >= 3) startFade(endGame); else startFade(nextOrder); } }
+  else if (S.state === 'mini') updateMini(dt);
+  else if (S.state === 'result') { if (mini && scene === 'mini' && mini.type !== 'memory') updateMini(dt); if (S.t >= S.until && !S.fadeDir) { S.until = Infinity; if (S.shift) startFade(nextRound); else if (S.strikes >= 3) startFade(endGame); else startFade(nextOrder); } }
   // camera follows the pint down the bar
   let mT = 1;
   if (scene === 'bar') {
@@ -379,7 +394,7 @@ function update(dt) {
     else if (S.state === 'result') mT = sl.zoom;
   }
   sl.zoom = S.state === 'aim' && sl.intro > 0 ? mT : sl.zoom + (mT - sl.zoom) * Math.min(1, dt * 4);
-  const bar = $('tBar'); if (order) { const k = clamp(order.time / order.T, 0, 1); bar.style.transform = 'scaleX(' + k.toFixed(3) + ')'; bar.classList.toggle('low', k < .25); }
+  const bar = $('tBar'); if (order || mini) { const k = scene === 'mini' && mini ? clamp(mini.time / mini.T, 0, 1) : order ? clamp(order.time / order.T, 0, 1) : 1; bar.style.transform = 'scaleX(' + k.toFixed(3) + ')'; bar.classList.toggle('low', k < .25); }
 }
 function tick(dt) { order.time -= dt; if (order.time <= 0) { order.time = 0; pour.open = false; sfx.pour(false, 0); strike('Too slow', order.name + ' walked out'); } }
 
@@ -463,6 +478,243 @@ function grabEnd() {
   launch(vz, clamp((b[1] - a[1]) / Math.max(1, a[2] - b[2]), -.6, .6) * vz * .3);
 }
 
+// ------------------------------------------------------------------ the daily shift: three pours and three quick games, the same for everyone each day
+const SHIFT_EPOCH = Date.UTC(2026, 11, 1), MARK = s => s >= 88 ? '🍺' : s >= 60 ? '🟨' : s >= 35 ? '🟧' : '💥';
+const MINI = { lime: [0, 0, 168, 190], limeH: [172, 0, 187, 190], lemon: [363, 0, 146, 190], lemonH: [513, 0, 181, 190], orange: [698, 0, 186, 190], orangeH: [888, 0, 184, 190], shot: [1076, 0, 113, 150], crate: [1193, 0, 320, 238] };
+const JUICE = { lime: '#b6dc4a', lemon: '#f6dc52', orange: '#f79a2c' };
+let mini = null;
+function nyParts() {
+  try { const o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) o[p.type] = Number(p.value); return o; }
+  catch (_) { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes() }; }
+}
+function today() { const p = nyParts(), pad = n => String(n).padStart(2, '0'); return { key: p.year + '-' + pad(p.month) + '-' + pad(p.day), n: Math.round((Date.UTC(p.year, p.month - 1, p.day) - SHIFT_EPOCH) / 864e5) + 1 }; }
+function untilNext() { const p = nyParts(), m = 1440 - (p.hour * 60 + p.minute); return 'in ' + (m >= 60 ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm'; }
+function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function savedShift() { try { return JSON.parse(store.get('salsShift', 'null')); } catch (_) { return null; } }
+function startShift() {
+  const d = today(), rng = seeded('sals-shift-' + d.key), games = ['memory', 'slice', 'stack'], prev = savedShift();
+  for (let i = 2; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [games[i], games[j]] = [games[j], games[i]]; }
+  begin();
+  S.shift = { day: d.key, n: d.n, rng, i: -1, marks: [], practice: !!(prev && prev.day === d.key), plan: [{ type: 'order', n: 3 }, { type: games[0] }, { type: 'order', n: 7 }, { type: games[1] }, { type: games[2] }, { type: 'order', n: 12 }] };
+  nextRound();
+}
+function nextRound() {
+  const sh = S.shift; sh.i++;
+  if (sh.i >= sh.plan.length) return endShift();
+  const r = sh.plan[sh.i];
+  if (r.type === 'order') { S.n = r.n; nextOrder(); } else startMini(r.type);
+}
+function record(score) { S.shift.marks.push(score); S.score += Math.round(score * 10) + (score >= 88 ? 250 : 0); }
+function endShift() {
+  const sh = S.shift, marks = sh.marks.map(MARK).join(''), prev = savedShift();
+  S.mode = 'over'; S.fade = 0; S.fadeDir = 0; $('hud').hidden = true; scene = 'pour'; mini = null;
+  let streak = 0;
+  if (!sh.practice) { streak = prev && prev.n === sh.n - 1 ? (prev.streak || 1) + 1 : 1; store.set('salsShift', JSON.stringify({ day: sh.day, n: sh.n, score: S.score, marks, streak })); }
+  $('sheetEyebrow').textContent = "Sal's Shift #" + sh.n + (sh.practice ? ' · practice' : ''); $('sheetTitle').textContent = S.score.toLocaleString();
+  $('sheetText').textContent = sh.practice ? 'Practice run. Your first score today still stands.' : (streak > 1 ? streak + ' days in a row. ' : '') + 'Come back tomorrow for a new shift.';
+  $('marks').textContent = marks; $('marks').hidden = false; $('howTo').hidden = true; $('stats').hidden = true; $('submitBtn').hidden = true; $('startBtn').textContent = 'Endless shift';
+  bestLine(); dailyUI('shift'); $('sheet').hidden = false;
+}
+function dailyUI(kind) {
+  const d = today(), sv = savedShift(), done = !!(sv && sv.day === d.key), paused = kind === 'pause';
+  $('dailyBtn').hidden = paused; $('dailyLine').hidden = paused; $('shareBtn').hidden = paused || !done;
+  $('dailyBtn').disabled = !ready; $('dailyBtn').textContent = !ready ? 'Loading…' : done ? 'Practice today’s shift' : 'Play today’s shift';
+  $('dailyBtn').classList.toggle('ghost', done); $('startBtn').classList.toggle('ghost', !paused);
+  if (kind !== 'shift') $('marks').hidden = true;
+  $('dailyLine').textContent = done ? 'Shift #' + sv.n + ' · ' + Number(sv.score).toLocaleString() + ' · ' + sv.marks + (sv.streak > 1 ? ' · ' + sv.streak + ' days running' : '') + ' · next shift ' + untilNext() : 'Shift #' + d.n + ' · six rounds · the same for everyone today';
+}
+function shareText() { const sv = savedShift(); return sv ? "Sal's Shift #" + sv.n + ' · ' + Number(sv.score).toLocaleString() + '\n' + sv.marks + (sv.streak > 1 ? '\n' + sv.streak + ' days running' : '') + '\n' + location.origin + '/pour.html' : ''; }
+async function shareResult() {
+  const text = shareText(); if (!text) return;
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
+  if (!ok) { try { window.prompt('Copy your result:', text); } catch (_) {} return; }
+  $('shareBtn').textContent = 'Copied. Paste it anywhere'; setTimeout(() => { $('shareBtn').textContent = 'Share my result'; }, 2400);
+}
+
+// ------------------------------------------------------------------ quick games between pours
+const mX = f => ST.x + f * ST.w;
+function spr(name, cx, cy, hgt, rot, alpha) {
+  const m = MINI[name], k = hgt / m[3];
+  ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (alpha !== undefined) ctx.globalAlpha = alpha;
+  ctx.drawImage(IMG.mini, m[0], m[1], m[2], m[3], -m[2] * k / 2, -m[3] * k / 2, m[2] * k, m[3] * k); ctx.restore();
+}
+function pintAt(key, cx, cy, hgt) { const k = hgt / PINT.h; ctx.drawImage(tint[key] || IMG.pint, cx - PINT.w * k / 2, cy - hgt / 2, PINT.w * k, hgt); }
+function box(x, y, w, h, r, fill, stroke, lw) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); } }
+function startMini(type) {
+  const rng = S.shift.rng; order = null; scene = 'mini'; S.state = 'mini'; parts.length = 0; inp.down = false;
+  if (type === 'memory') {
+    const keys = Object.keys(BEERS), names = [], who = [], ask = [0, 1, 2, 3];
+    while (names.length < 4) { const n = NAMES[Math.floor(rng() * NAMES.length)]; if (!names.includes(n)) names.push(n); }
+    for (let i = 0; i < 4; i++) who.push(keys[Math.floor(rng() * 4)]);
+    if (new Set(who).size < 3) { who[0] = keys[0]; who[1] = keys[1]; who[2] = keys[3]; }
+    for (let i = 3; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ask[i], ask[j]] = [ask[j], ask[i]]; }
+    mini = { type, title: 'Who ordered what?', hint: 'Four orders. Remember who gets which beer.', names, who, ask, q: 0, phase: 'show', T: 5, time: 5, right: 0, pts: 0, got: [], pick: null };
+  } else if (type === 'slice') {
+    const items = [], kinds = ['lime', 'lemon', 'orange']; let t = .5, fruits = 0;
+    while (t < 10.2) {
+      const n = rng() < .38 ? 2 : 1;
+      for (let k = 0; k < n; k++) { const glass = rng() < .18 && t > 1.6, x0 = .14 + rng() * .72; items.push({ at: t + k * .14, kind: glass ? 'shot' : kinds[Math.floor(rng() * 3)], x0, vx: (.5 - x0) * (.2 + rng() * .5), H: .52 + rng() * .2, rot: rng() * 6, vr: (rng() - .5) * 5, cut: false, gone: false, x: 0, y: 0 }); if (!glass) fruits++; }
+      t += .5 + rng() * .5;
+    }
+    mini = { type, title: 'Garnish rush', hint: 'Swipe to slice the fruit. Leave the shot glasses alone.', items, fruits, cutN: 0, broke: 0, t: 0, T: 12.4, time: 12.4, trail: [], halves: [] };
+  } else {
+    const speeds = []; for (let i = 0; i < 8; i++) speeds.push((1.75 + i * .22) * (.9 + rng() * .25));
+    mini = { type, title: 'Stack the delivery', hint: 'Tap to drop each crate squarely on the one below.', speeds, ph: rng() * 6.28, stack: [], cur: null, t: 0, T: 24, time: 24, cam: 0, sum: 0, fall: null, endAt: 0, flash: 0 };
+    newCrate();
+  }
+  setHint(mini.hint); hud();
+}
+function miniDone(score, main, sub) { mini.done = true; record(score); toast(main, sub, score < 35); if (score >= 88) { sfx.clink(); buzz(20); } S.state = 'result'; S.until = S.t + 1.7; setHint(''); hud(); }
+
+// --- who ordered what
+function memLayout() {
+  const top = Math.max(ST.h * .25, 212), bot = ST.h * .955, gap = ST.h * .022, hh = (bot - top - gap) / 2, pad = ST.w * .06, cw = (ST.w - pad * 2 - gap) / 2, r = [];
+  for (let i = 0; i < 8; i++) { const blk = i >> 2, k = i & 3, bh = (hh - gap) / 2; r.push({ x: ST.x + pad + (k % 2) * (cw + gap), y: (blk ? top + hh + gap : top) + (k >> 1) * (bh + gap), w: cw, h: bh }); }
+  return r;   // 0-3 the customers, 4-7 the beer buttons
+}
+function memAnswer(key) {
+  if (!mini || mini.type !== 'memory' || mini.phase !== 'ask') return;
+  const i = mini.ask[mini.q], ok = key === mini.who[i];
+  if (ok) { mini.right++; mini.pts += 25 * (.6 + .4 * clamp(mini.time / mini.T, 0, 1)); tone(1320, .12, .09); tone(1760, .18, .07); } else { sfx.bad(); buzz(40); }
+  mini.got[i] = ok; mini.pick = key; mini.phase = 'reveal'; mini.T = mini.time = .8;
+}
+function updateMemory(dt) {
+  mini.time -= dt; if (mini.time > 0) return;
+  if (mini.phase === 'show') { mini.phase = 'ask'; mini.T = mini.time = 5; setHint('What did ' + mini.names[mini.ask[0]] + ' order?'); }
+  else if (mini.phase === 'ask') memAnswer(null);
+  else {
+    mini.q++; mini.pick = null;
+    if (mini.q >= 4) { mini.phase = 'done'; mini.time = 0; return miniDone(Math.round(mini.pts), mini.right === 4 ? 'Sharp memory' : mini.right >= 2 ? 'Close enough' : 'Mixed them up', mini.right + ' of 4 orders right'); }
+    mini.phase = 'ask'; mini.T = mini.time = 5; setHint('What did ' + mini.names[mini.ask[mini.q]] + ' order?');
+  }
+}
+function drawMemory() {
+  const r = memLayout(), keys = Object.keys(BEERS), asking = mini.phase === 'ask' || mini.phase === 'reveal' ? mini.ask[mini.q] : -1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 4; i++) {
+    const c = r[i], seen = mini.phase === 'show' || mini.got[i] !== undefined, now = i === asking;
+    box(c.x, c.y, c.w, c.h, 16, 'rgba(13,10,7,.74)', mini.got[i] === true ? '#7fd08a' : mini.got[i] === false ? '#ff8b76' : now ? '#e6b765' : 'rgba(255,246,228,.16)', now || mini.got[i] !== undefined ? 3 : 1.5);
+    ctx.fillStyle = '#e6b765'; ctx.font = '800 ' + Math.round(clamp(c.h * .14, 11, 15)) + 'px "Inter Tight", system-ui, sans-serif'; ctx.fillText(mini.names[i].toUpperCase(), c.x + c.w / 2, c.y + c.h * .13);
+    if (seen) { pintAt(mini.who[i], c.x + c.w / 2, c.y + c.h * .52, c.h * .56); ctx.fillStyle = '#fff6e4'; ctx.font = '700 ' + Math.round(clamp(c.h * .12, 10, 14)) + 'px "Inter Tight", system-ui, sans-serif'; ctx.fillText(BEERS[mini.who[i]].name, c.x + c.w / 2, c.y + c.h * .9); }
+    else { ctx.fillStyle = now ? '#fff6e4' : 'rgba(255,246,228,.35)'; ctx.font = '700 ' + Math.round(c.h * .42) + 'px Fraunces, Georgia, serif'; ctx.fillText('?', c.x + c.w / 2, c.y + c.h * .56); }
+  }
+  const live = mini.phase !== 'show';
+  for (let k = 0; k < 4; k++) {
+    const b = r[4 + k], key = keys[k], picked = mini.pick === key && mini.phase === 'reveal', right = mini.phase === 'reveal' && key === mini.who[asking];
+    ctx.globalAlpha = live ? 1 : .32;
+    box(b.x, b.y, b.w, b.h, 16, right ? 'rgba(60,120,70,.85)' : picked ? 'rgba(150,50,36,.85)' : 'rgba(255,246,228,.13)', 'rgba(255,246,228,.28)', 1.5);
+    pintAt(key, b.x + b.w * .2, b.y + b.h / 2, b.h * .78);
+    ctx.fillStyle = '#fff6e4'; ctx.font = '700 ' + Math.round(clamp(b.w * .095, 12, 16)) + 'px "Inter Tight", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(BEERS[key].name, b.x + b.w * .37, b.y + b.h / 2 + 1); ctx.textAlign = 'center';
+    ctx.globalAlpha = 1;
+  }
+}
+
+// --- garnish rush
+function sliceR() { return ST.h * .05; }
+function updateSlice(dt) {
+  const g = 1.7, r = sliceR(); mini.t += dt; if (!mini.done) mini.time = mini.T - mini.t; let left = false;
+  for (const it of mini.items) {
+    if (it.gone) continue; const tau = mini.t - it.at; if (tau < 0) { left = true; continue; }
+    it.x = mX(it.x0 + it.vx * tau); it.y = ST.h * (1.07 - Math.sqrt(2 * g * it.H) * tau + .5 * g * tau * tau); it.rot += it.vr * dt;
+    if (it.cut || (tau > .6 && it.y > ST.h + r * 2)) it.gone = true; else left = true;
+  }
+  for (let i = mini.halves.length - 1; i >= 0; i--) { const h = mini.halves[i]; h.vy += g * ST.h * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; if (h.y > ST.h + r * 3) mini.halves.splice(i, 1); }
+  const now = performance.now(); while (mini.trail.length && now - mini.trail[0][2] > 150) mini.trail.shift();
+  if (!mini.done && (!left || mini.time <= 0)) {
+    const score = clamp(Math.round(100 * mini.cutN / mini.fruits - 12 * mini.broke), 0, 100); mini.time = 0;
+    miniDone(score, score >= 88 ? 'Sharp knife' : score >= 60 ? 'Nice slicing' : 'Butterfingers', mini.cutN + ' of ' + mini.fruits + ' sliced' + (mini.broke ? ' · ' + mini.broke + ' glass' + (mini.broke > 1 ? 'es' : '') + ' broken' : ''));
+  }
+}
+function sliceSeg(x0, y0, x1, y1) {
+  const r = sliceR() * 1.08, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1, len = Math.sqrt(L2);
+  for (const it of mini.items) {
+    if (it.gone || it.cut || mini.t < it.at) continue;
+    const k = clamp(((it.x - x0) * dx + (it.y - y0) * dy) / L2, 0, 1), d = Math.hypot(it.x - (x0 + dx * k), it.y - (y0 + dy * k));
+    if (d > r) continue;
+    it.cut = true;
+    if (it.kind === 'shot') {
+      mini.broke++; S.shake = .3; sfx.smash(); buzz([30, 40, 60]); setHint('Not the glassware!');
+      for (let i = 0; i < 16; i++) parts.push({ sp: 'mini', x: it.x, y: it.y, vx: rnd(-1, 1) * ST.h * .3, vy: rnd(-.5, .1) * ST.h, g: ST.h * 1.6, life: rnd(.4, .8), r: rnd(1.5, 4), col: 'rgba(255,255,255,.9)' });
+    } else {
+      mini.cutN++; tone(1500, .07, .07, 'triangle', 600); buzz(8);
+      const nx = -dy / len, ny = dx / len, sp = ST.h * .22;
+      for (const s of [-1, 1]) mini.halves.push({ kind: it.kind + 'H', x: it.x, y: it.y, vx: nx * s * sp + dx / len * sp * .3, vy: ny * s * sp - ST.h * .18, rot: Math.atan2(dy, dx) + (s < 0 ? Math.PI : 0), vr: s * 4 });
+      for (let i = 0; i < 10; i++) parts.push({ sp: 'mini', x: it.x, y: it.y, vx: rnd(-1, 1) * ST.h * .22, vy: rnd(-.4, .05) * ST.h, g: ST.h * 1.5, life: rnd(.3, .6), r: rnd(1.5, 3.5), col: JUICE[it.kind] });
+    }
+  }
+}
+function drawSlice() {
+  const r = sliceR();
+  for (const h of mini.halves) spr(h.kind, h.x, h.y, r * 1.9, h.rot);
+  for (const it of mini.items) if (!it.gone && !it.cut && mini.t >= it.at) spr(it.kind, it.x, it.y, it.kind === 'shot' ? r * 1.9 : r * 2, it.kind === 'shot' ? Math.sin(it.rot) * .25 : it.rot);
+  const tr = mini.trail;
+  if (tr.length > 1) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (let i = 1; i < tr.length; i++) { ctx.strokeStyle = 'rgba(255,255,255,' + (.9 * i / tr.length) + ')'; ctx.lineWidth = 2 + 7 * i / tr.length; ctx.beginPath(); ctx.moveTo(tr[i - 1][0], tr[i - 1][1]); ctx.lineTo(tr[i][0], tr[i][1]); ctx.stroke(); } }
+}
+
+// --- stack the delivery
+function crateGeo() { const w = Math.min(ST.w * .36, ST.h * .2), h = w * 238 / 320; return { w, h, body: w * .81, step: h * .822, ground: ST.h * .9 }; }
+function newCrate() { const n = mini.stack.length; mini.cur = { state: 'swing', x: 0, y: 0, vy: 0, t0: mini.t, sp: mini.speeds[n] }; }
+function dropCrate() { if (mini && mini.type === 'stack' && mini.cur && mini.cur.state === 'swing' && S.state === 'mini') { mini.cur.state = 'drop'; mini.cur.vy = 0; tone(420, .08, .06, 'triangle', 200); } }
+function updateStack(dt) {
+  const g = crateGeo(), n = mini.stack.length, c = mini.cur, cx = mX(.5), top = g.ground - n * g.step;
+  mini.t += dt; if (!mini.done) mini.time = mini.T - mini.t; if (mini.flash > 0) mini.flash -= dt;
+  mini.cam += (Math.max(0, n - 3) * g.step - mini.cam) * Math.min(1, dt * 5);
+  if (mini.fall) { const f = mini.fall; f.vy += ST.h * 2.6 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
+  if (mini.endAt) { if (mini.t >= mini.endAt) { const score = Math.min(100, Math.round(mini.sum / 8)); mini.endAt = 0; mini.time = 0; mini.cur = null; miniDone(score, n >= 8 ? 'Stacked' : mini.fall ? 'Timber!' : 'Out of time', n + ' of 8 crates'); } return; }
+  if (!c) return;
+  if (c.state === 'swing') {
+    const A = ST.w / 2 - g.body / 2 - 4; c.x = cx + A * Math.sin(c.sp * (mini.t - c.t0) + mini.ph + n * 1.9); c.y = top - g.h - Math.min(ST.h * .2, g.h * 1.5);
+    if (mini.time <= 0) { mini.endAt = mini.t + .1; }
+  } else {
+    c.vy += ST.h * 3.4 * dt; c.y += c.vy * dt;
+    if (c.y + g.h >= top) {
+      const ref = n ? mini.stack[n - 1].x : cx, off = c.x - ref;
+      if (n && Math.abs(off) > g.body * .5) { mini.fall = { x: c.x, y: top - g.h, vx: Math.sign(off) * ST.h * .16, vy: -ST.h * .1, rot: 0, vr: Math.sign(off) * 3.2 }; mini.cur = null; mini.endAt = mini.t + .9; sfx.bad(); buzz([30, 40, 60]); S.shake = .25; return; }
+      const p = clamp(1 - Math.abs(off) / (g.body * .5), 0, 1), perfect = Math.abs(off) < g.body * .06;
+      mini.stack.push({ x: perfect ? ref : c.x, p }); mini.sum += 55 + 45 * (perfect ? 1 : p); sfx.thud(); buzz(12);
+      if (perfect) { mini.flash = .45; tone(1760, .16, .07); }
+      if (mini.stack.length >= 8) { mini.cur = null; mini.endAt = mini.t + .6; } else newCrate();
+    }
+  }
+}
+function drawStack() {
+  const g = crateGeo(), cam = mini.cam, n = mini.stack.length;
+  const wood = ctx.createLinearGradient(0, g.ground + cam, 0, ST.h + cam); wood.addColorStop(0, '#5a361d'); wood.addColorStop(.08, '#3a2212'); wood.addColorStop(1, '#170d07');
+  ctx.fillStyle = wood; ctx.fillRect(ST.x, g.ground + cam, ST.w, ST.h); ctx.fillStyle = 'rgba(255,220,170,.22)'; ctx.fillRect(ST.x, g.ground + cam, ST.w, 2);
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse((n ? mini.stack[0].x : mX(.5)), g.ground + cam + 4, g.body * .62, 7, 0, 0, 7); ctx.fill();
+  if (!n) { ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(230,183,101,.7)'; ctx.lineWidth = 2; ctx.strokeRect(mX(.5) - g.body / 2, g.ground + cam - 3, g.body, 3); ctx.setLineDash([]); }
+  mini.stack.forEach((s, i) => spr('crate', s.x, g.ground - i * g.step - g.h / 2 + cam, g.h));
+  if (mini.flash > 0 && n) { const s = mini.stack[n - 1], y = g.ground - (n - 1) * g.step - g.step + cam; ctx.strokeStyle = 'rgba(255,236,170,' + clamp(mini.flash * 2.2, 0, 1) + ')'; ctx.lineWidth = 4; ctx.strokeRect(s.x - g.body / 2 - 3, y - 2, g.body + 6, g.step + 4); }
+  const c = mini.cur;
+  if (c) {
+    if (c.state === 'swing') { ctx.strokeStyle = 'rgba(20,14,9,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(c.x, 0); ctx.lineTo(c.x, c.y + cam + g.h * .2); ctx.stroke(); }
+    spr('crate', c.x, c.y + g.h / 2 + cam, g.h);
+    if (c.state === 'swing' && n) { const ref = mini.stack[n - 1].x; ctx.fillStyle = 'rgba(230,183,101,.55)'; ctx.fillRect(ref - 1, g.ground - n * g.step + cam - ST.h * .05, 2, ST.h * .05); }
+  }
+  if (mini.fall) spr('crate', mini.fall.x, mini.fall.y + g.h / 2 + cam, g.h, mini.fall.rot);
+}
+
+function updateMini(dt) { if (mini.type === 'memory') updateMemory(dt); else if (mini.type === 'slice') updateSlice(dt); else updateStack(dt); }
+function drawMini() {
+  ctx.save(); if (S.shake > 0) ctx.translate(rnd(-1, 1) * S.shake * 18, rnd(-1, 1) * S.shake * 18);
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(blurBar, sx(0) - 20, -20, ST.W9 + 40, ST.h + 40); ctx.fillStyle = 'rgba(13,10,7,.5)'; ctx.fillRect(ST.x - 20, -20, ST.w + 40, ST.h + 40);
+  if (mini) { if (mini.type === 'memory') drawMemory(); else if (mini.type === 'slice') drawSlice(); else drawStack(); }
+  for (const p of parts) if (p.sp === 'mini') { ctx.globalAlpha = clamp(p.life * 4, 0, 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.restore();
+}
+function miniDown(x, y) {
+  if (!mini || S.state !== 'mini') return;
+  if (mini.type === 'stack') dropCrate();
+  else if (mini.type === 'slice') mini.trail = [[x, y, performance.now()]];
+  else if (mini.phase === 'ask') { const r = memLayout(), keys = Object.keys(BEERS); for (let k = 0; k < 4; k++) { const b = r[4 + k]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return memAnswer(keys[k]); } }
+}
+function miniMove(x, y) {
+  if (!mini || mini.type !== 'slice' || S.state !== 'mini') return;
+  const tr = mini.trail, a = tr[tr.length - 1]; if (a) sliceSeg(a[0], a[1], x, y);
+  tr.push([x, y, performance.now()]); if (tr.length > 14) tr.shift();
+}
+
 // ------------------------------------------------------------------ drawing
 const tint = {}; let blurScene = null, blurBar = null;
 function onReady() {
@@ -481,17 +733,17 @@ function onReady() {
   }
   const mk = im => { const c = document.createElement('canvas'); c.width = 36; c.height = 64; c.getContext('2d').drawImage(im, 0, 0, 36, 64); return c; };
   blurScene = mk(IMG.scene); blurBar = mk(IMG.bar);
-  $('startBtn').disabled = false; $('startBtn').textContent = S.mode === 'over' ? 'Pour again' : 'Start your shift';
+  $('startBtn').disabled = false; $('startBtn').textContent = S.mode === 'over' ? 'Pour again' : 'Endless shift'; dailyUI('home');
 }
 
 function draw() {
   ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
   ctx.fillStyle = '#0d0a07'; ctx.fillRect(0, 0, V.w, V.h);
   if (!ready) return;
-  if (ST.x > 1) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(scene === 'bar' ? blurBar : blurScene, 0, 0, V.w, V.h); ctx.fillStyle = 'rgba(13,10,7,.62)'; ctx.fillRect(0, 0, V.w, V.h); }
+  if (ST.x > 1) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(scene === 'pour' ? blurScene : blurBar, 0, 0, V.w, V.h); ctx.fillStyle = 'rgba(13,10,7,.62)'; ctx.fillRect(0, 0, V.w, V.h); }
   if (ST.x > 1) for (const d of [-1, 1]) { const x = d < 0 ? ST.x : ST.x + ST.w, eg = ctx.createLinearGradient(x, 0, x + d * 60, 0); eg.addColorStop(0, 'rgba(0,0,0,.55)'); eg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = eg; ctx.fillRect(d < 0 ? x - 60 : x, 0, 60, V.h); }
   ctx.save(); ctx.beginPath(); ctx.rect(ST.x, 0, ST.w, ST.h); ctx.clip();
-  if (scene === 'bar') drawBar(); else drawPour();
+  if (scene === 'bar') drawBar(); else if (scene === 'mini') drawMini(); else drawPour();
   const sc = ctx.createLinearGradient(0, 0, 0, ST.h * .3); sc.addColorStop(0, 'rgba(13,10,7,.78)'); sc.addColorStop(1, 'rgba(13,10,7,0)');
   ctx.fillStyle = sc; ctx.fillRect(ST.x, 0, ST.w, ST.h * .3);
   if (S.fade > 0) { ctx.fillStyle = 'rgba(8,6,4,' + S.fade + ')'; ctx.fillRect(ST.x, 0, ST.w, ST.h); }
@@ -660,9 +912,9 @@ cv.addEventListener('pointerdown', e => {
   if (S.mode !== 'play' || S.paused) return; e.preventDefault();
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   inp.down = true; inp.id = e.pointerId; inp.x = e.clientX; inp.y = e.clientY; inp.kbUsed = false; audioInit();
-  if (S.state === 'pour') pourPress(); else if (S.state === 'aim') grabStart(e.clientX, e.clientY, e.timeStamp);
+  if (S.state === 'pour') pourPress(); else if (S.state === 'aim') grabStart(e.clientX, e.clientY, e.timeStamp); else if (S.state === 'mini') miniDown(e.clientX, e.clientY);
 });
-cv.addEventListener('pointermove', e => { if (!inp.down || e.pointerId !== inp.id) return; inp.x = e.clientX; inp.y = e.clientY; if (S.state === 'aim' && S.mode === 'play' && !S.paused) grabMove(e.clientX, e.clientY, e.timeStamp); });
+cv.addEventListener('pointermove', e => { if (!inp.down || e.pointerId !== inp.id) return; inp.x = e.clientX; inp.y = e.clientY; if (S.mode !== 'play' || S.paused) return; if (S.state === 'aim') grabMove(e.clientX, e.clientY, e.timeStamp); else if (S.state === 'mini') miniMove(e.clientX, e.clientY); });
 const up = e => { if (e.pointerId !== inp.id) return; inp.down = false; if (S.state === 'pour') pourRelease(); else if (S.state === 'aim') grabEnd(); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
@@ -671,6 +923,7 @@ addEventListener('keydown', e => {
   if (S.mode !== 'play' || S.paused) return;
   if (e.code === 'ArrowLeft') { inp.kbL = true; inp.kbUsed = true; e.preventDefault(); }
   if (e.code === 'ArrowRight') { inp.kbR = true; inp.kbUsed = true; e.preventDefault(); }
+  if (S.state === 'mini' && mini) { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); dropCrate(); } const d = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code); if (d >= 0) memAnswer(Object.keys(BEERS)[d]); return; }
   if (e.code === 'Space' && !e.repeat) { e.preventDefault(); inp.kbUsed = true; audioInit(); if (S.state === 'pour') pourPress(); else if (S.state === 'aim' && sl.intro <= 0) sl.charge = 0; }
 });
 addEventListener('keyup', e => {
@@ -679,12 +932,14 @@ addEventListener('keyup', e => {
 });
 function setPaused(p) {
   if (S.mode !== 'play') return; S.paused = p; pour.open = false; inp.down = false; sl.grab = null; sfx.pour(false, 0); sfx.slide(false);
-  if (p) { $('sheetEyebrow').textContent = 'Paused'; $('sheetTitle').textContent = 'Take a breath'; $('sheetText').textContent = 'Your order is waiting.'; $('howTo').hidden = false; $('stats').hidden = true; $('submitBtn').hidden = true; $('startBtn').textContent = 'Back to the bar'; bestLine(); }
+  if (p) { $('sheetEyebrow').textContent = 'Paused'; $('sheetTitle').textContent = 'Take a breath'; $('sheetText').textContent = 'Your order is waiting.'; $('howTo').hidden = false; $('stats').hidden = true; $('submitBtn').hidden = true; $('startBtn').textContent = 'Back to the bar'; bestLine(); dailyUI('pause'); }
   $('sheet').hidden = !p;
 }
 $('pauseBtn').addEventListener('click', () => setPaused(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play' && !S.paused) setPaused(true); });
 $('startBtn').addEventListener('click', () => { if (!ready) return loadAll(); if (S.mode === 'play' && S.paused) return setPaused(false); startGame(); });
+$('dailyBtn').addEventListener('click', () => { if (ready) startShift(); });
+$('shareBtn').addEventListener('click', shareResult);
 $('soundBtn').addEventListener('click', () => { muted = !muted; store.set('salsMuted', muted ? '1' : '0'); soundLabel(); if (!muted) { audioInit(); tone(880, .15, .1); } else { sfx.pour(false, 0); sfx.slide(false); } });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
@@ -727,11 +982,12 @@ function frame(ts) {
   draw(); requestAnimationFrame(frame);
 }
 addEventListener('resize', resize); addEventListener('orientationchange', resize);
-resize(); soundLabel(); bestLine(); loadAll(); requestAnimationFrame(frame);
+resize(); soundLabel(); bestLine(); loadAll(); dailyUI('home'); requestAnimationFrame(frame);
 if (/[?&]from=town/.test(location.search)) { $('backLink').href = '/town.html'; $('backLink').textContent = 'Back to town'; }
 if (/[?&]from=play/.test(location.search)) { $('backLink').href = '/play.html'; $('backLink').textContent = 'All games'; }
 
 if (DEBUG) window.__pour = {
+  get mini() { return mini; }, startShift, nextRound, memLayout, memAnswer, dropCrate, sliceSeg, shareText, savedShift, today, crateGeo,
   S, pour, sl, inp, P, ST, BAR, get order() { return order; }, get scene() { return scene; }, idealTilt,
   hold(tilt, side) { inp.kbUsed = false; inp.down = true; inp.x = P.spX + (side || 1) * (ST.w * .05 + tilt * ST.w * .33 + (tilt > 0 ? .5 : -ST.w * .05)); if (!pour.open) pourPress(); },
   letGo() { inp.down = false; pourRelease(); },
