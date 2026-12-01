@@ -45,6 +45,8 @@ The previous version is kept at `backups/game-before-arcade-upgrade.html`.
 - The first stage's art loads before the Start button enables (six second cap); later stages load in the background. Until a stage's art arrives the old drawn scenery is used, so the game still works if an image fails.
 - These files are served with a one-year immutable cache. If one changes, save it under a new name (`-v2`) and update the name in `game.html`.
 
+Difficulty (second pass, in review): the run starts at 330 px/s and reaches top speed after about half a minute, and the gap between patterns keeps shrinking after that. New hazards move toward the player (the bar cat, rolling kegs, flying pizzas that come in low or high) and get a "!" marker at the screen edge before they arrive; stacked kegs need a held or double jump. Coming down on top of a keg, stool or stack is a bounce that scores and can be chained. The cat and pizza sprites are in `run-extra-v1.webp` (`EXTRA` table in `game.html`).
+
 `play.html` is a small page that links to both games, for sending to people to test. The games' back link returns to it when opened from there (`?from=play`).
 
 ## Pour & Slide (new game, in review)
